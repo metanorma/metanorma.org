@@ -1,0 +1,77 @@
+---
+layout: post
+title: "Metanorma CLI 1.19.0 released"
+date: 2026-12-04
+categories: news release
+authors:
+  - name: Ronald Tse
+    email: ronald.tse@ribose.com
+    social_links:
+    - https://github.com/ronaldtse
+excerpt: >-
+  Metanorma CLI 1.19.0 is released: downstream outputs HTML, DOCX and STS
+  are now generated through metanorma-document, the launch set rides the
+  new render seam, and the fleet carries the glossarist stream-layout fix,
+  the IETF LADL label style, the ILAC-OIML dual-published OIML
+  publication, and per-phase compile timing.
+---
+== Metanorma CLI 1.19.0
+Metanorma CLI 1.19.0 is released. The 1.19 line replaces the downstream half of the toolchain: HTML, DOCX and STS outputs are generated through `metanorma-document`, with the flavor launch set riding the new render seam, and the XML remains the interchange form. `metanorma-cli 1.19.0` is on RubyGems; the Docker image is being refreshed after a Debian base-image security update (metanorma/metanorma-docker#297) and will carry `:latest` with the identical dependency set once it is published.
+
+== Notable changes
+=== Downstream outputs via metanorma-document
+HTML generation moves to the document model and its theme data; DOCX and STS output build on the same seam. The CLI pins its direct runtime dependencies at the versions this wave validated: the full stack from `metanorma` 2.5.34 through `metanorma-standoc` 3.5.42 and the flavor gems, so an installation of this CLI resolves exactly the constellation that was tested.
+
+=== Glossarist datasets in the classic stream layout load again
+Datasets written by the glossarist 2.x tooling (one multi-document stream per concept under `concept/`, localized concepts first and the main concept last) are read correctly again by the glossarist plugin: the main concept is assembled with all its localizations instead of each file being read as its first document alone.
+
+=== IETF: LADL label style and render-time themes
+The IETF flavor gains its LADL label-style profile and resolves the flavor theme at render time, dropping the vestigial theme key. The math goldens follow the current MathML emitter.
+
+=== OIML: the ILAC-OIML dual-published document
+The OIML flavor renders the ILAC-OIML dual-published document (the O04 item of the sign-off checklist) with the r060 goldens rebaselined onto the current math emitter.
+
+=== Core: compile timing, release ordering, install smoke
+`metanorma` 2.5.34 adds opt-in per-phase compile timing, a `rake release:order` task that prints the family gems in dependency-first order from the resolved bundle, a full-flow mn-samples check for each launch flavor, and the RubyGems install smoke script used as a release gate.
+
+=== Across the fleet
+The PDF/XSLT updates from mn-native-pdf ship across the IEEE, IHO, OGC, RIBOSE, CC, JIS, Plateau, Taste and IEC flavors; `metanorma-iec` drops the fabricated-identity lock-refresh workflow; `mn-requirements` publishes its repaired release workflow; GitHub Releases are backfilled for every tag that lacked one.
+
+== Versions in this wave
+[cols="2,1",options="header"]
+|===
+| Gem | Version
+
+| metanorma-cli | 1.19.0
+| metanorma | 2.5.34
+| metanorma-standoc | 3.5.42
+| isodoc | 3.7.37
+| metanorma-document | 0.5.29
+| metanorma-core | 0.2.15
+| metanorma-plugin-lutaml | 0.7.97
+| metanorma-plugin-glossarist | 0.5.13
+| metanorma-plugin-datastruct | 0.3.14
+| metanorma-release | 0.2.28
+| mn-requirements | 0.5.18
+| metanorma-iso | 3.5.49
+| metanorma-iec | 2.9.8
+| metanorma-ietf | 3.7.28
+| metanorma-itu | 2.9.10
+| metanorma-ieee | 1.7.6
+| metanorma-iho | 1.4.14
+| metanorma-ogc | 2.10.4
+| metanorma-bipm | 2.9.6
+| metanorma-cc | 2.9.6
+| metanorma-ribose | 2.9.4
+| metanorma-gb | 1.5.16
+| metanorma-jis | 1.2.10
+| metanorma-un | 0.12.26
+| metanorma-m3aawg | 2.2.10
+| metanorma-generic | 3.5.5
+| metanorma-oiml | 0.1.9
+| metanorma-plateau | 1.3.10
+| metanorma-taste | 1.1.32
+|===
+
+== Validation
+22 of the 24 `mn-samples-*` repositories rendered locally on the released gems with this CLI; `mn-samples-jis` and `mn-samples-icc` fail identically on their own `main` CI for reasons unrelated to the wave (the JIS DOCX output is the subject of metanorma-jis#580). A pre-release, `1.19.0.pre.20261204`, was published for end-user testing before the final release.
