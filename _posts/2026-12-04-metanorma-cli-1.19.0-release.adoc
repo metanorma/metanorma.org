@@ -16,7 +16,7 @@ excerpt: >-
   publication, and per-phase compile timing.
 ---
 == Metanorma CLI 1.19.0
-Metanorma CLI 1.19.0 is released. The 1.19 line replaces the downstream half of the toolchain: HTML, DOCX and STS outputs are generated through `metanorma-document`, with the flavor launch set riding the new render seam, and the XML remains the interchange form. `metanorma-cli 1.19.0` is on RubyGems; the Docker image is being refreshed after a Debian base-image security update (metanorma/metanorma-docker#297) and will carry `:latest` with the identical dependency set once it is published.
+Metanorma CLI 1.19.0 is released. The 1.19 line replaces the downstream half of the toolchain: HTML, DOCX and STS outputs are generated through `metanorma-document`, with the flavor launch set riding the new render seam, and the XML remains the interchange form. `metanorma-cli 1.19.0` is on RubyGems, and the Docker image `metanorma/metanorma:1.19.0` is published (linux/amd64 and linux/arm64, with the Alpine and Windows variants alongside) and `:latest` follows it. The image pins this CLI and resolves the rest of the stack at build time, so it carries the newest compatible patch of each gem — at minimum the versions this wave validated.
 
 == Notable changes
 === Downstream outputs via metanorma-document
