@@ -99,3 +99,19 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+  # Tell the hub to rebuild so www.ribose.com/news picks up this site's
+  # new article within minutes (riboseinc/www.ribose.com#216).
+  notify-hub:
+    name: Notify the hub
+    needs: deploy
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Trigger the hub rebuild
+        run: >-
+          curl -fsS -X POST
+          -H "Authorization: Bearer $HUB_DISPATCH_TOKEN"
+          -H "Accept: application/vnd.github+json"
+          https://api.github.com/repos/riboseinc/www.ribose.com/dispatches
+          -d '{"event_type":"spoke-published","client_payload":{"site":"metanorma-org"}}'
