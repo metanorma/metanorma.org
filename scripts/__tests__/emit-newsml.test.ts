@@ -40,7 +40,7 @@ describe('NewsML-G2 spoke emission', () => {
   })
 
   it('emits a valid tree with newsml.xml and per-article newsml.xml, preserving pinned shapes', async () => {
-    const posts = loadSpokePosts(spoke).slice(0, 10)
+    const posts = loadSpokePosts(spoke)
     const rendered = await renderPostBodies(posts)
     const outDir = makeTempDir()
 
