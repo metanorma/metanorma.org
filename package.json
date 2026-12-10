@@ -12,7 +12,8 @@
     "predev": "npm run convert",
     "prebuild": "npm run convert",
     "dev": "astro dev",
-    "build": "astro build && node scripts/build-og-images.mjs && pagefind --site dist && node scripts/optimize-images.mjs",
+    "build": "astro build && node scripts/build-og-images.mjs && pagefind --site dist && node scripts/optimize-images.mjs && tsx scripts/emit-newsml.ts",
+    "emit": "tsx scripts/emit-newsml.ts",
     "preview": "astro preview",
     "check": "astro check",
     "check:nav": "node scripts/check-nav.mjs",
@@ -39,12 +40,13 @@
     "pagefind": "^1.3.0",
     "sharp": "^0.35.3",
     "tailwindcss": "^4.3.2",
+    "tsx": "^4.23.15",
     "typescript": "^5.7.0",
     "vitest": "^4.1.12",
     "vue": "^3.5.39"
   },
   "dependencies": {
-    "newsmlg2-ts": "github:lutaml/newsmlg2-ts",
+    "newsmlg2": "github:lutaml/newsmlg2-ts",
     "shiki": "^4.3.1"
   }
 }
