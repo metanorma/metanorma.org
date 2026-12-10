@@ -109,8 +109,10 @@ jobs:
     permissions: {}
     steps:
       - name: Trigger the hub rebuild
+        env:
+          HUB_DISPATCH_TOKEN: ${{ secrets.HUB_DISPATCH_TOKEN }}
         run: >-
-          curl -fsS -X POST
+          curl --fail-with-body -sS -X POST
           -H "Authorization: Bearer $HUB_DISPATCH_TOKEN"
           -H "Accept: application/vnd.github+json"
           https://api.github.com/repos/riboseinc/www.ribose.com/dispatches
