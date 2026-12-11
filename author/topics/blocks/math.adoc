@@ -101,6 +101,40 @@ As an example, suppose we want to encode this inline expression: stem:[[x_n,y_n\
 The correct encoding to avoid misinterpretations would be: `\stem:[ [x_n,y_n\]]`
 ====
 
+=== Measurement uncertainty
+
+A measured value and its uncertainty can be entered as one quantity with the
+AsciiMath uncertainty calls. The call must be quoted: write
+`\stem:["ustd(1.230, 0.004)"]`; an unquoted `ustd(...)` reads as the letters
+stem:[u], `s`, `t`, `d` followed by parentheses, with no error and no meaning.
+
+* `\stem:["ustd(y, u)"]`: a standard uncertainty stem:[u] of the value
+stem:[y], reported as `1.230(0.004)`.
+* `\stem:["ustd(y(d))"]`: concise notation, where stem:[u] applies to the
+last digits of the value; `\stem:["ustd(1.230(4))"]` means stem:[u = 0.004]
+and is reported as `1.230(4)`.
+* `\stem:["uexp(y, U, k)"]`, optionally with a coverage probability
+stem:[p] as the fourth argument: an expanded uncertainty stem:[U] with its
+coverage factor stem:[k], reported as `(10.0 ± 0.3), k = 2`.
+* `\stem:["ucov(y, lo, hi, p)"]`, with an optional `shortest` or `symmetric`
+after the probability: a coverage interval, reported as
+`1.024, [0.983, 1.088], p = 0.95`.
+
+The unit is the optional last argument, as UnitsML text:
+`\stem:["uexp(100.02147, 0.00079, 2, "unitsml(g)")"]`.
+
+These are the reporting forms of JCGM 100:2008 (the GUM), 7.2.2 and 7.2.3,
+and the coverage intervals of JCGM 101:2008. The digits are kept exactly:
+inside a measurement nothing re-rounds, pads or re-notates the numbers, and
+the number-formatting options and profiles do not apply to them — only the
+separators follow the document's locale. The concise notation depends on it:
+`1.230(4)` means stem:[u = 0.004], while `1.23(4)` would mean
+stem:[u = 0.04].
+
+A bare stem:[±] is not read as an uncertainty: use the `uexp` call with its
+coverage factor, or state the estimate and its standard uncertainty as two
+quantities when they are reported separately.
+
 === Using LaTeX math
 
 LaTeX math can be entered using the `\latexmath:[...]` command and the
