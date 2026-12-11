@@ -1,5 +1,8 @@
 import { describe, it, expect } from 'vitest'
-import { wrap, buildSvg, escapeXml } from '../build-og-images.mjs'
+import { mkdtemp, mkdir, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { wrap, buildSvg, escapeXml, collectPosts } from '../build-og-images.mjs'
 
 describe('escapeXml', () => {
   it('escapes the five XML metacharacters', () => {
@@ -105,5 +108,25 @@ describe('buildSvg', () => {
     expect(svg).toContain('linearGradient')
     expect(svg).toContain('Metanorma')
     expect(svg).toContain('Standards beyond words')
+  })
+})
+
+describe('collectPosts', () => {
+  it('renders the byline from plural `authors` as well as singular `author`', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'og-images-'))
+    await mkdir(join(root, 'blog'))
+    const envelope = (frontmatter: Record<string, unknown>) => JSON.stringify({ title: 'X', frontmatter })
+    await writeFile(
+      join(root, 'blog', '2024-01-01-plural.json'),
+      envelope({ date: '2024-01-01', authors: [{ name: 'Nick Nicholas' }, { name: 'Ronald Tse' }] }),
+    )
+    await writeFile(
+      join(root, 'blog', '2024-01-02-singular.json'),
+      envelope({ date: '2024-01-02', author: { name: 'Ronald Tse' } }),
+    )
+
+    const posts = await collectPosts({ mirrorRoot: root })
+    expect(posts.find(p => p.slug === '2024-01-01-plural')?.author).toBe('Nick Nicholas, Ronald Tse')
+    expect(posts.find(p => p.slug === '2024-01-02-singular')?.author).toBe('Ronald Tse')
   })
 })

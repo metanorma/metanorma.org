@@ -5,6 +5,7 @@
 // its hasToc / no-Toc branches — the only difference between them is
 // the <article> class (and the TOC beside it, which stays in the page).
 import MirrorContent from './MirrorContent.astro'
+import { authorNames, authorPictureUrl } from '../lib/blog-authors'
 import type { MirrorFrontmatterAuthor } from '../lib/mirror-schema'
 
 interface Props {
@@ -12,13 +13,17 @@ interface Props {
   date: string
   isoDate: string
   desc: string
-  author: MirrorFrontmatterAuthor
-  authorPicture: string | null
+  authors: MirrorFrontmatterAuthor[]
   html: string
   editUrl?: string | null
   class?: string
 }
-const { title, date, isoDate, desc, author, authorPicture, html, editUrl = null, class: className } = Astro.props
+const { title, date, isoDate, desc, authors, html, editUrl = null, class: className } = Astro.props
+const byline = authorNames(authors).join(', ')
+// One card per author that has something to show (headshot or links).
+const authorCards = authors
+  .map(author => ({ author, picture: authorPictureUrl(author) }))
+  .filter(({ author, picture }) => author.name && (author.social_links?.length || picture))
 ---
 
 <article class={className}>
@@ -30,10 +35,10 @@ const { title, date, isoDate, desc, author, authorPicture, html, editUrl = null,
   <header class="mb-12">
     <div class="mb-4 flex flex-wrap items-center gap-3 text-sm text-[var(--mn-c-text-3)]">
       {date && <time datetime={isoDate} class="font-medium">{date}</time>}
-      {author.name && (
+      {byline && (
         <span class="flex items-center gap-2">
           <span class="text-[var(--mn-c-divider)]">·</span>
-          <span class="text-[var(--mn-c-text-2)]">{author.name}</span>
+          <span class="text-[var(--mn-c-text-2)]">{byline}</span>
         </span>
       )}
     </div>
@@ -41,23 +46,27 @@ const { title, date, isoDate, desc, author, authorPicture, html, editUrl = null,
     {desc && <p class="mt-4 text-lg leading-relaxed text-[var(--mn-c-text-2)]">{desc}</p>}
   </header>
   <MirrorContent html={html} />
-  {author.name && (author.social_links?.length || authorPicture) && (
-    <footer class="mt-16 flex items-center gap-4 rounded-2xl border border-[var(--mn-c-divider)] bg-[var(--mn-c-bg-soft)] p-5">
-      {authorPicture && (
-        <img src={authorPicture} alt={author.name} class="h-12 w-12 rounded-full border border-[var(--mn-c-divider)]" />
-      )}
-      <div>
-        <p class="font-semibold text-[var(--mn-c-text-1)]">{author.name}</p>
-        {author.social_links?.length && (
-          <div class="mt-1 flex flex-wrap gap-3 text-sm">
-            {author.social_links.map((link: string) => (
-              <a href={link} target="_blank" rel="noopener" class="text-[var(--mn-c-brand-1)] no-underline hover:underline">
-                {link.replace(/^https?:\/\//, '').replace(/\/$/, '')}
-              </a>
-            ))}
+  {authorCards.length > 0 && (
+    <footer class="mt-16 flex flex-col gap-4">
+      {authorCards.map(({ author, picture }) => (
+        <div class="flex items-center gap-4 rounded-2xl border border-[var(--mn-c-divider)] bg-[var(--mn-c-bg-soft)] p-5">
+          {picture && (
+            <img src={picture} alt={author.name} class="h-12 w-12 rounded-full border border-[var(--mn-c-divider)]" />
+          )}
+          <div>
+            <p class="font-semibold text-[var(--mn-c-text-1)]">{author.name}</p>
+            {author.social_links?.length && (
+              <div class="mt-1 flex flex-wrap gap-3 text-sm">
+                {author.social_links.map((link: string) => (
+                  <a href={link} target="_blank" rel="noopener" class="text-[var(--mn-c-brand-1)] no-underline hover:underline">
+                    {link.replace(/^https?:\/\//, '').replace(/\/$/, '')}
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
-        )}
-      </div>
+        </div>
+      ))}
     </footer>
   )}
   <div class="mt-12">

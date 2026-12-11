@@ -22,6 +22,8 @@ export const frontmatterSchema = z.object({
   "date": z.string().optional(),
   "published_at": z.string().optional(),
   "author": frontmatterAuthorSchema.optional(),
+  // Blog post authors (plural form used by most posts). Rendering code reads blog-authors.ts, which normalizes `authors` and `author`.
+  "authors": z.array(frontmatterAuthorSchema).optional(),
   // Per-page social image (overrides the default OG card).
   "card_image": z.string().optional(),
   // Legacy URLs that redirect to this page; scalar or list.

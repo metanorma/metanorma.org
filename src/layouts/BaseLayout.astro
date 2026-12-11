@@ -7,6 +7,7 @@ import '../styles/global.css'
 import type { SiteFrontmatter } from '../data/types'
 import { THEME_KEY } from '../lib/theme'
 import { SITE, buildTitle, buildDescription, autoCrumbs } from '../lib/seo'
+import { authorByline } from '../lib/blog-authors'
 import type { Crumb } from '../lib/breadcrumbs'
 
 interface Props {
@@ -33,7 +34,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).toString()
 const ogImage = props.ogImage || frontmatter.card_image || null
 const publishedAt = props.publishedAt || frontmatter.date || null
 const modifiedAt = props.modifiedAt || null
-const authorName = props.authorName || frontmatter.author?.name || null
+const authorName = props.authorName || authorByline(frontmatter) || null
 const pathname = Astro.url.pathname
 const crumbs = props.crumbs ?? (pathname === '/' ? [] : autoCrumbs(pathname, docTitle))
 const editUrl = props.editUrl || null
