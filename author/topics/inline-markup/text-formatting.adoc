@@ -437,6 +437,61 @@ rendering.
 NOTE: Only certain Metanorma flavors support enhanced rendering for
 semantically-tagged content.
 
+[[modified]]
+=== Text changed from the adopted standard
+
+When a document adopts another standard with changes (for example, a national
+standard adopting an international standard), text that has been changed from
+the adopted standard can be marked with the `modified` command.
+
+The syntax is as follows:
+
+[source,asciidoc]
+----
+modified:[text]
+modified:KIND[text]
+----
+
+Where:
+
+* `text` is the changed text. Inline markup within the text, such as emphasis,
+  is preserved.
+* `KIND` is an optional label for the kind of change, such as `editorial` or
+  `technical`.
+
+The `KIND` is free-form: Metanorma does not restrict it to a list of allowed
+values, lowercase it, or map it. It is recorded exactly as written, so the kinds
+in use are determined by the flavor or the organisation you are authoring for.
+
+[example]
+====
+[source,asciidoc]
+----
+This clause applies modified:[to all products],
+modified:editorial[except where otherwise _agreed_].
+----
+
+produces the following semantic XML:
+
+[source,xml]
+----
+<p>This clause applies <span class="modified">to all products</span>,
+<span class="modified modified-editorial">except where otherwise
+<em>agreed</em></span>.</p>
+----
+====
+
+The output is a plain `span` element. The first class is always `modified`; if a
+kind is given, the second class is `modified-` followed by the kind.
+
+By default, the marker carries no particular rendering. Flavors can style the
+`modified` class (for example, as a dotted underline or a side rule), and can
+use the marked spans to derive a comparison table of changes against the adopted
+standard. For example, the JIS flavor does this.
+
+NOTE: Only certain Metanorma flavors support enhanced rendering for
+changed text.
+
 
 === Nesting of styles
 
