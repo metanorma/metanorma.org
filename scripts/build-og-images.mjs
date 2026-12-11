@@ -12,10 +12,13 @@
 //
 // The pure helpers (escapeXml, wrap, buildSvg, collectPosts) are
 // exported for unit tests; main() only runs when invoked directly.
+// Run with `npx tsx scripts/build-og-images.mjs` (the shared byline
+// helper is TypeScript); `npm run build` does this automatically.
 
 import { readdir, readFile, writeFile, mkdir } from 'node:fs/promises'
 import { join, dirname } from 'node:path'
 import sharp from 'sharp'
+import { authorByline } from '../src/lib/blog-authors.ts'
 
 const ROOT = new URL('../', import.meta.url).pathname
 const DIST = join(ROOT, 'dist')
@@ -125,7 +128,7 @@ export async function collectPosts({ mirrorRoot = MIRROR } = {}) {
       slug,
       title: data.title || '',
       date: data.frontmatter?.date ? String(data.frontmatter.date).slice(0, 10) : '',
-      author: data.frontmatter?.author?.name || '',
+      author: authorByline(data.frontmatter || {}),
     })
   }
   return out

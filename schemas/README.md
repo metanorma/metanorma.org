@@ -130,7 +130,9 @@ install: Install
 
 YAML block at the top of each `.adoc` source (`---` fences). Common keys
 (see `frontmatter.schema.yaml` for the contract): `title`, `subtitle`,
-`description`, `excerpt`, `date` (blog), `author` (`name`, `use_picture`,
+`description`, `excerpt`, `date` (blog), `author` / `authors` (blog
+byline; `authors` is the plural list used by most posts — both normalize
+through `src/lib/blog-authors.ts`; each entry has `name`, `use_picture`,
 `social_links`), `card_image` (per-page social image), `redirect_from`
 (string or list — legacy URLs that redirect here). Unknown keys are
 allowed (passthrough) but only the documented ones are consumed.

@@ -1,331 +1,221 @@
 = Metanorma Open Project Site
 
 image:https://github.com/metanorma/metanorma.org/workflows/build/badge.svg["Build Status", link="https://github.com/metanorma/metanorma.org/actions?workflow=build"]
-image:https://github.com/metanorma/metanorma.org/workflows/deploy/badge.svg["Build Status", link="https://github.com/metanorma/metanorma.org/actions?workflow=deploy"]
 
 == Introduction
 
 This is the Metanorma project site (a Ribose Open Project Site)
 located at https://www.metanorma.org.
 
-It is implemented as a https://jekyllrb.com[Jekyll] site with `jekyll-theme-open-project` theme.
+The site is a static https://astro.build[Astro] application (Astro 7,
+Vite, Tailwind CSS) deployed to GitHub Pages by CI. Content is authored
+in AsciiDoc and converted to mirror-json envelopes at prebuild time; the
+Astro content layer loads those envelopes and renders them to static
+HTML.
 
-=== Custom features
+=== Build pipeline
 
-When adding a blog post, it's possible to have an illustration that is replaced on hover
-with another illustration. To do that, use the following markup:
-
-[source,asciidoc]
+[source]
 ----
-[.hoverable]
-.Image title
-[link="/assets/blog/image-1-on-hover.png"]
-image::/assets/blog/image-1.png[Alt text]
+.adoc sources
+  (author/, flavors/, develop/, learn/, software/, specs/,
+   _posts/, _pages/, reference_docs/)
+    |
+    v  scripts/convert-adoc.rb  (Ruby + coradoc gemsuite)
+mirror-json/*.json envelopes          (derived, gitignored)
+    |
+    v  src/content/loaders/mirror-loader.ts  (Astro Content Layer)
+src/lib/render-pipeline.ts → HTML
+    |
+    v  astro build + pagefind + OG images + image optimisation + NewsML
+dist/                                 (GitHub Pages artifact)
 ----
 
-And make sure widget JS is included via post's frontmatter:
+`mirror-json/` and `dist/` are derived output. Never edit them by hand;
+regenerate with the commands below.
+
+== Prerequisites
+
+* Node.js 22 or later (CI uses Node 22) and npm
+* Ruby 3.3 or later (CI uses Ruby 3.3) with Bundler
+
+== Getting started
+
+[source,sh]
+----
+bundle install   # Ruby gems for the .adoc -> mirror-json converter
+npm ci           # Node dependencies (package-lock.json is committed)
+npm run dev      # convert content, then start the Astro dev server
+----
+
+`npm run dev` and `npm run build` both run `npm run convert` first via
+their `predev` / `prebuild` hooks, so `mirror-json/` is always fresh.
+
+=== Serving a production build
+
+[source,sh]
+----
+npm run build    # astro build + pagefind + OG images + image optimisation + NewsML
+npm run preview  # serve dist/
+----
+
+=== Commands
+
+[cols="1,3"]
+|===
+| Command | Purpose
+
+| `npm run convert` | `.adoc` → `mirror-json/` (incremental, mtime-cached)
+| `npm run clean` | clear the converter cache and rebuild all envelopes
+| `npm run dev` | convert, then `astro dev`
+| `npm run build` | convert, then build the static site into `dist/`
+| `npm run preview` | serve `dist/`
+| `npm test` | vitest suite (colocated `__tests__/` directories)
+| `npm run check` | `astro check` TypeScript diagnostics
+| `npm run check:nav` | fail when a converted page is missing from its `_nav.yml`
+| `npm run check:schemas` | validate YAML data against `schemas/`
+| `npm run build:schemas` | regenerate zod models from `schemas/*.schema.yaml`
+| `node scripts/verify-content.mjs` | post-build content quality gate
+| `bundle exec rspec` | Ruby specs for the converter and attribute extraction
+| `bundle exec rake sync` | pull upstream library docs / model images into `software/`, `specs/`
+|===
+
+== Content
+
+=== Where content lives
+
+All source content is AsciiDoc (`.adoc`) with a YAML frontmatter block.
+These directories are *live build inputs* for `scripts/convert-adoc.rb`:
+
+[cols="1,3"]
+|===
+| Path | Content
+
+| `author/` | Authoring guide (`basics/`, `topics/`, `ref/`, `editors-guide/`)
+| `flavors/` | Per-flavor documentation (`flavors/<flavor>.adoc` + `<flavor>/`)
+| `develop/` | Developer documentation
+| `learn/` | Tutorials, lessons, and exercises
+| `software/` | Software catalog entries (+ `docs/` trees pulled by `rake sync`)
+| `specs/` | Data-model specs (+ `images/` pulled by `rake sync`)
+| `_posts/` | Blog posts, named `YYYY-MM-DD-title.adoc`
+| `_pages/` | Static pages, including `install/`
+| `reference_docs/` | Legacy attribute references (mostly superseded; kept on disk)
+| `attributes/` | Machine-readable document-attribute manifests (`*.yaml`)
+|===
+
+`src/config/sections.yml` is the single source of truth mapping each
+source directory to its output prefix and navigation root. Adding a new
+content section is one entry there.
+
+=== Frontmatter
+
+Page frontmatter is YAML; `title:` is required and rendered as the only
+`<h1>`. The schema lives in `schemas/frontmatter.schema.yaml` (the
+generated zod model in `src/lib/frontmatter-schema.generated.ts` is
+derived from it — never hand-edit the generated file).
+
+Blog posts may declare their byline in either form; both are supported
+and normalized in `src/lib/blog-authors.ts`:
+
 [source,yaml]
 ----
-extra_scripts:
-  - src: /assets/js/hoverable-illustrations.js
+# plural (most posts)
+authors:
+  - name: Nick Nicholas
+    email: nick.nicholas@ribose.com
+    social_links:
+      - https://github.com/opoudjis
+
+# singular (legacy posts)
+author:
+  name: Ronald Tse
+  use_picture: assets
 ----
 
-== Content management
+If both keys are present, `authors:` wins. The visible byline, author
+cards, `<meta name="author">`, and Article JSON-LD all read the
+normalized list.
 
-=== Avoiding dead links with redirects
+=== Redirects
 
-Whenever you delete or rename a page, it's important that you leave a redirect.
+Whenever you delete or rename a page, leave a redirect. Add a
+`redirect_from` entry to the frontmatter of the destination page:
 
-To leave a redirect, add an entry under `redirect_from` key in the frontmatter of the page where you want to redirect _to_.
-For an example, see https://github.com/metanorma/metanorma.org/blob/main/_pages/author.adoc.
+[source,yaml]
+----
+redirect_from:
+  - /old/path/
+----
 
-IMPORTANT: Try to reduce such changes with careful planning, and never delete or rename pages without leaving a redirect.
+Redirects from content are collected and collision-checked at build
+configuration time (`src/config/redirects-from-content.mjs`). One-off
+legacy redirects live in `STATIC_LEGACY_REDIRECTS` in `astro.config.mjs`.
+
+IMPORTANT: Reduce such changes with careful planning, and never delete or
+rename pages without leaving a redirect.
 
 === Adding a flavor
 
-. **Settle on flavor and markup abbreviations.**
-+
-- _Flavor abbreviation_ is _not_ typically the same as organization abbreviation;
-  usually it ends with "D"—e.g., M3AAWG is M3AAWG's flavor abbreviation.
-+
-IMPORTANT: The `--type` flag given to Metanorma-CLI is expected to reference the same flavor abbreviation in lowercase.
-- _Markup abbreviation_ usually takes the form of `Ascii<uppercase flavor abbreviation>`.
+A listed flavor needs:
 
-. **Settle on flavor authoring docs structure.**
-  Metanorma flavor documentation is usually split into following sections:
-+
-- Getting started (markup mostly auto-generated)
-- Sample document play guide
-- One or more pages offering _topic guides_:
-  how sections are formatted, how references are formatted,
-  any specifics about build, etc.
-- One or more pages offering _reference guides_: a complete list of custom document attributes
-  (either new attributes or attributes which behave differently compared to "base" Metanorma),
-  a list of unsupported AsciiDoc features, etc.
-+
-[TIP]
-====
-As a rule, it is helpful to provide different angles through both topics and references:
-former for newer authors, and latter for more experienced authors.
+. `flavors/<flavor>.adoc` plus a `flavors/<flavor>/` documentation tree.
+. An entry in the catalog `src/data/flavors.ts` (drives cards, mega-menu,
+  and the generated `/author/{id}/…` → `/flavors/{id}/…` redirects).
+. A `software/metanorma-<flavor>.adoc` catalog entry.
+. Optionally, an attribute manifest `attributes/<flavor>.yaml` (generated
+  by `scripts/extract-attributes.rb`) and one entry in
+  `src/lib/attr-registry.ts`.
 
-Really simple flavors can omit separate topics/references sections
-and just provide a single authoring guide page with any specifics.
+See `AGENTS.md` for the full content conventions, nav (`_nav.yml`)
+requirements, and the attributes system.
 
-Metanorma-IETF shows an example of more complex flavor docs,
-Metanorma-M3AAWG shows an example of more basic flavor docs.
-====
+== Jekyll residue (unused prebuild files)
 
-. **Create flavor authoring docs entry page.**
-  Place `<lowercase flavor abbreviation>.adoc` under `author/`, with following contents:
-+
-[source,yaml]
---
----
-layout: <lowercase flavor abbreviation>-flavor <1>
-title: Metanorma for <uppercase flavor abbreviation>
----
-:page-liquid:
+The site was migrated from Jekyll to Astro. Some Jekyll-era files remain
+on disk but are *not* read by the Astro build or by the converter:
 
-{% include flavor-quickstart-steps.adoc flavor=layout.<lowercase flavor abbreviation>_flavor %}
---
-<1> We will define that layout shortly.
+[cols="1,2"]
+|===
+| Path | Status
 
-. **Create flavor authoring docs.**
-  Create a directory `author/<lowercase flavor abbreviation>/` (flavor docs root)
-  and place .adoc files inside according to desired documentation structure.
-  _All files_ should specify frontmatter with the same layout as flavor docs entry page.
-+
-- If topic and reference guides will be provided, index pages `topics.adoc` and `ref.adoc`
-  should be provided under flavor docs root (can omit content).
-  Topic and reference guide documents must live under correspondingly named sibling directories,
-  `topics/` and `ref/`.
-- Sample document guide should be placed in `sample.adoc`.
-  It's suggested to ensure that your _sample document build process_ is consistent with other
-  flavors, and that you use includes to avoid repetition, though you can provide custom
-  instructions if needed.
-  See `author/m3aawg/sample.adoc` for an example with default basic build instructions (via include),
-  and `author/iso/sample.adoc` for an example with custom build instructions.
+| `_config.yml` | Unused Jekyll site configuration (title/permalink/theme)
+| `_layouts/` | Unused Jekyll layouts (`*.html`, `*.adoc`) for the old theme
+| `_sass/` | Unused Jekyll SCSS partials
+| `Makefile` | Unused Jekyll targets (`jekyll build`, `jekyll clean`, `serve`)
+|===
 
-. **Add implementing gem** under `_software/`,
-  filename should reflect the actual package (gem) identifier,
-  usually it would be `metanorma-<lowercase flavor abbreviation>.adoc`.
-+
-See e.g. `_software/metanorma-ietf.adoc` for an example.
+These are inert prebuild residue. Do not treat them as configuration:
+the live equivalents are `astro.config.mjs`, `src/layouts/`,
+`src/styles/global.css`, and the `npm` scripts above.
 
-. If defined, **add data model spec** under `_specs/`,
-  filename should reflect repository name,
-  usually it would be `metanorma-model-<lowercase flavor abbreviation>.adoc`.
-+
-See e.g. `_specs/metanorma-model-iso.adoc` for an example.
+`Gemfile` and `Gemfile.lock` are *not* Jekyll residue. The Gemfile was
+inherited from the Jekyll era but has been repurposed: it now installs
+the live `ceradoc` converter gemsuite used by `scripts/convert-adoc.rb`
+(and `rake sync`), so `bundle install` is required before any build.
+Similarly, `Rakefile` is live (upstream sync and validation catalogs),
+and `_pages/`, `_posts/`, `software/`, and `specs/` remain live
+prebuild inputs.
 
-. **Create layout** named `<lowercase flavor abbreviation>-flavor.adoc`.
-  The layout will contain extensive frontmatter and no content of its own,
-  only the `{{ content }}` placeholder.
-+
-Layout frontmatter structure is shown below.
-Fill in placeholders in angular brackets,
-square brackets denote optional elements:
-+
-[source,yaml]
-----
-layout: flavor
-docs_title: Metanorma for <uppercase flavor abbreviation>
-title: Write <organization abbreviation> <documents|standards> with Metanorma
+== Development workflow
 
-<lowercase flavor abbreviation>_flavor:
-  base_url: /author/<lowercase flavor abbreviation>
-  title: <uppercase flavor abbreviation>
-  title_org: <organization abbreviation>
-  title_org_full: <full organization name, unpacking abbreviations>
-  markup_name: <markup abbreviation>
+. Ensure tests pass (`npm test`, `bundle exec rspec`).
+. Create a feature branch (`git checkout -b my-new-feature`).
+. Commit your changes with explicit paths
+  (`git add path/to/file && git commit -m 'Add some feature'`).
+. Push the branch (`git push origin my-new-feature`).
+. Open a pull request. Never commit or push directly to `main`.
 
-  # Should be identical to filename (no extension) of the entry under `_software`
-  # corresponding to the gem implementing the flavor.
-  implemented_by: <software entry>
-
-  build:
-    # (self-explanatory)
-    cli_flags: "--type <lowercase flavor abbreviation>"
-
-  # Sample document, recommended as a quick-start for new authors
-  sample:
-    title: <sample document title>
-    repo_url: <URL of repository, including path to the exact file, if needed>
-
-    # (optional)
-    # If you have self-containing HTML file showcasing built sample document for the new flavor,
-    # you can place it under `_pages/`, and reference filename here this way:
-    rendered_url: https://www.metanorma.org/<built-sample-html-filename>/
-    # …or, if it's available elsewhere, this way:
-    rendered_url: https://metanorma.github.io/…/
-
-  # Desired navigation structure. Example given.
-  navigation:
-    items:
-    - title: Get started
-      path: /                            # References author/<flavor abbr>.adoc
-    - title: Sample
-      path: /sample/                     # References author/<flavor abbr>/sample.adoc
-    - title: Usage
-      path: /topics/                     # References author/<flavor abbr>/topics.adoc
-      items:                             # Implies author/<flavor abbr>topics/* files exist
-      - title: Markup
-        path: /topics/markup/            # References author/<flavor abbr>/topics/markup.adoc
-        items:                           # Implies author/<flavor abbr>/topics/markup/* files exist
-        - title: Example
-          path: /topics/markup/example/  # References author/<flavor abbr>/topics/markup/example.adoc
-    - title: Reference guides
-      path: /ref/
-      items:
-      - title: Document attributes
-        path: /ref/document-attributes/
-
-  # Key links to documentation (relative) or external resources (absolute)
-  # instrumental for new authors. Example given.
-  docs_entry_points:
-    - path: ./topics/markup/example/
-      title: quick markup example
-    - path: ./topics/
-      title: topics
-    - path: https://github.com/metanorma/rfc-in-asciidoc-template
-      title: document template
-
-  # (optional)
-  # Should be identical to filename (no extension) of the corresponding entry under `_specs`,
-  # if any.
-  data_models: <specs entry>
-
-  # (optional)
-  # Use for "experimental" flavors not ready for production.
-  experimental: yes
-
-----
-
-. Add corresponding entry in the table under `_pages/flavors.adoc`.
-
-== Development
-
-=== Getting started
-
-* Ensure you have reasonable Ruby version
-* Run `bundle` from within site directory to install Ruby dependencies
-
-=== Serving site preview
-
-* Run `jekyll serve` from within site directory
-
-
-=== Structure
-
-This repository contains a `_config.yml` for specifying the directory structure,
-metadata, build defaults, etc.
-
-Site data is located in this directory and the resulting build is created
-under `_site/`.
-
-==== Inputs
-
-All source files are inside the `_jekyll/` directory, as specified in
-`_config.yml`.
-
-==== Outputs
-
-All output files live inside the `_site/` directory, and its content have been
-`gitignore`-d.
-
-
-
-== Usage
-
-=== Preparation
-
-To begin developing,
-
-[source,sh]
-----
-make prep
-----
-
-which would install the necessary Ruby gems for you.
-
-=== Auto-build
-
-To make it watch for file changes and build automatically (which watches only
-the files specified in the above Inputs section), run:
-
-[source,sh]
-----
-make watch
-----
-
-If you want to be sure all outputs are cleaned prior to building, run:
-
-[source,sh]
-----
-make clean-watch
-----
-
-=== Just build
-
-The non-watching equivalents for the above are simply:
-
-[source,sh]
-----
-make build
-----
-
-[source,sh]
-----
-make clean-build
-----
-
+CI (`.github/workflows/build.yml`) runs the Ruby specs, conversion,
+vitest, nav and schema checks, `astro check`, upstream sync, the full
+build, and the content quality gate on every pull request.
 
 == Deployment
 
-This section is only for deployment.
+Deployment is automated by `.github/workflows/build.yml`: merges to
+`main` build the site and publish `dist/` to GitHub Pages with
+`actions/deploy-pages`. After a successful deploy, a `notify-hub` job
+dispatches a rebuild to the Ribose hub site so its news feed picks up
+new articles.
 
-=== Configuration
-
-Configure the hostname and region in the `ro-site.rc` file as you know it.
-
-[source,sh]
-----
-cp ro-site.rc.template ro-site.rc
-vi ro-site.rc
-----
-
-=== Uploading to S3
-
-If you have access to the bucket, run this.
-
-[source,sh]
-----
-export AWS_PROFILE=myprofile
-source ro-site.rc
-make upload
-----
-
-=== Clear CloudFront caching
-
-The sites are accessed via CloudFront. If you're seeing
-stale data after `make upload`, most likely the CloudFront
-cache needs to be invalidated.
-
-Your AWS account must be authorized to invalidate the CloudFront
-cache for this distribution.
-
-[source,sh]
-----
-export AWS_PROFILE=myprofile
-source ro-site.rc
-make clear-cf
-----
-
-
-== Workflow
-
-. Ensure tests pass
-. Create your feature branch (`git checkout -b my-new-feature`)
-. Commit your changes (`git commit -am 'Add some feature'`)
-. Push to the branch (`git push origin my-new-feature`)
-. Create new Pull Request
+There is no manual S3/CloudFront upload step and no `ro-site.rc`;
+`Makefile`'s Jekyll targets are legacy residue (see above).

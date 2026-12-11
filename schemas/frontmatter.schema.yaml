@@ -29,6 +29,13 @@ properties:
     type: string
   author:
     $ref: "#/$defs/frontmatterAuthorSchema"
+  authors:
+    type: array
+    description: >-
+      Blog post authors (plural form used by most posts). Rendering code
+      reads blog-authors.ts, which normalizes `authors` and `author`.
+    items:
+      $ref: "#/$defs/frontmatterAuthorSchema"
   card_image:
     type: string
     description: Per-page social image (overrides the default OG card).
