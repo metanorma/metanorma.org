@@ -107,6 +107,33 @@ GM:: General Manager
 ====
 
 
+=== No-indent paragraphs and group headings
+
+Two JIS paragraph-level conventions map onto standard Metanorma markup:
+
+[cols="a,a",options="header"]
+|===
+| JIS | Metanorma markup
+
+| 字下げなし段落 (no-indent paragraph) | `[.noindent]` or `[type=noindent]` on the paragraph
+| くくり見出し (group heading) | a `[discrete]` heading inside a clause
+|===
+
+[source,asciidoc]
+----
+== Clause
+
+[.noindent]
+This paragraph is not indented.
+
+[discrete]
+=== Group heading
+
+This paragraph follows the group heading.
+----
+
+The group heading is unnumbered.
+
 === Commentary as appendix
 
 Commentary clauses are marked up as annexes with a `commentary` option attribute:

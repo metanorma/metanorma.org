@@ -1,0 +1,48 @@
+---
+layout: author-docs
+title: Paragraphs
+---
+== Paragraph types
+
+A paragraph is a block that needs no delimiter: it is any run of text separated
+from its neighbours by blank lines.
+
+=== No-indent paragraphs
+
+A paragraph that must be rendered without a first-line indent, such as one that
+continues the text after a list or an example, is marked as a `noindent`
+paragraph. Either the `.noindent` role shorthand or the explicit `type`
+attribute can be used; both give the same result.
+
+[source,asciidoc]
+----
+[.noindent]
+This paragraph is rendered without a first-line indent.
+
+[type=noindent]
+This paragraph is also rendered without a first-line indent.
+----
+
+Both forms are encoded in the Semantic XML as `<p type="noindent">`.
+
+NOTE: How a no-indent paragraph is rendered depends on the flavor. In
+Metanorma for JIS it corresponds to 字下げなし段落; see
+link:/flavors/jis/topics/markup/[Metanorma for JIS markup].
+
+=== Group headings
+
+A heading inside a clause that is not part of the clause numbering is marked up
+with `[discrete]`. See the floating titles section of
+link:/author/topics/sections/[Sections] for details.
+
+[source,asciidoc]
+----
+== Clause
+
+First paragraph.
+
+[discrete]
+=== Group heading
+
+Second paragraph.
+----
