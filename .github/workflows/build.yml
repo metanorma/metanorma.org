@@ -80,6 +80,9 @@ jobs:
         env:
           BASE_URL: ${{ steps.pages.outputs.base_url }}
 
+      - name: Check baseline site conformance
+        run: npm run check:conformance
+
       - name: Verify content quality
         run: node scripts/verify-content.mjs
 

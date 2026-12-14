@@ -25,6 +25,9 @@ describe('buildDescription', () => {
     expect(buildDescription()).toBe(SITE.defaultDescription)
     expect(buildDescription('', null)).toBe(SITE.defaultDescription)
   })
+  it('strips HTML tags from candidates', () => {
+    expect(buildDescription('<p>Hello <a href="/foo/">world</a>.</p>')).toBe('Hello world.')
+  })
 })
 
 describe('buildJsonLd', () => {

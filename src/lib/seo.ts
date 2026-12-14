@@ -28,11 +28,23 @@ export function buildTitle(pageTitle?: string | null): string {
   return `${t} | ${SITE.name}`
 }
 
+// Strip HTML tags (e.g. from mirror-json excerpt/description) and
+// collapse whitespace so <meta name="description"> is always plain text.
+function stripHtml(input: string): string {
+  let current = input.replace(/<\/?(?:p|div|li|br|h[1-6]|tr|td|th|blockquote)\b[^>]*>/gi, ' ')
+  let prev: string
+  do {
+    prev = current
+    current = current.replace(/<[^>]+>/g, '')
+  } while (current !== prev)
+  return current.replace(/\s+/g, ' ').trim()
+}
+
 // First non-empty candidate wins; the site default guarantees every page
 // ships a meta description.
 export function buildDescription(...candidates: Array<string | null | undefined>): string {
   for (const c of candidates) {
-    const v = (c || '').trim()
+    const v = stripHtml(c || '')
     if (v) return v
   }
   return SITE.defaultDescription
@@ -41,7 +53,7 @@ export function buildDescription(...candidates: Array<string | null | undefined>
 export interface JsonLdInput {
   title: string
   description: string
-  canonical: string
+  canonical?: string | null
   type: 'website' | 'article'
   publishedAt?: string | null
   modifiedAt?: string | null
@@ -88,8 +100,7 @@ export function buildJsonLd(input: JsonLdInput): Record<string, unknown> {
 
   const page: Record<string, unknown> = {
     '@type': input.type === 'article' ? 'Article' : 'WebPage',
-    '@id': `${input.canonical}#page`,
-    url: input.canonical,
+    ...(input.canonical ? { '@id': `${input.canonical}#page`, url: input.canonical } : {}),
     name: input.title,
     headline: input.title,
     description: input.description,
