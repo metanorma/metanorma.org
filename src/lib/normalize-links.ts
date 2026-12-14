@@ -6,6 +6,8 @@ export function normalizeLinks(html: string): string {
     .replace(/href="(\/[^"#?]*[^"#?/])"/g, 'href="$1/"')
     .replace(/href="\s*"/g, 'href="#"')
     .replace(/href="https?:\/\/"/g, 'href="#"')
-    .replace(/href="https?:"/g, 'href="#"')
-    .replace(/href="href"/g, 'href="#"')
+    .replace(/href="https?:?"/g, 'href="#"')
+    .replace(/href="href=?"/g, 'href="#"')
+    .replace(/href="(?:PATH|title|\.\.\.|clause3;table2|``ricepotentialmilling(?:``)?)"/g, 'href="#"')
+    .replace(/href="(https?)&amp;#x200c;:\/\//g, 'href="$1://')
 }

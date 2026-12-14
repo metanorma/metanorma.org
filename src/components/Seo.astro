@@ -9,7 +9,7 @@ interface Props {
   title: string             // full document title (already suffix-built)
   docTitle: string          // bare page title (for og:title / JSON-LD name)
   description: string
-  canonical: string
+  canonical?: string | null
   type: 'website' | 'article'
   image?: string | null
   imageAlt?: string
@@ -53,12 +53,12 @@ const jsonLd = buildJsonLd({
 <meta name="description" content={description} />
 <meta name="robots" content={robots} />
 {authorName && <meta name="author" content={authorName} />}
-<link rel="canonical" href={canonical} />
+{canonical && <link rel="canonical" href={canonical} />}
 
 <meta property="og:type" content={type} />
 <meta property="og:site_name" content={SITE.name} />
 <meta property="og:locale" content={SITE.locale} />
-<meta property="og:url" content={canonical} />
+{canonical && <meta property="og:url" content={canonical} />}
 <meta property="og:title" content={docTitle} />
 <meta property="og:description" content={description} />
 <meta property="og:image" content={ogImage} />
