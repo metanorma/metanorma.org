@@ -32,6 +32,66 @@ language template file. Only needed if you're using a language other than
 English, Chinese (Simplified) or French.
 
 
+=== Punctuation tradition
+
+Metanorma localises punctuation per written-language tradition: a document in
+Japanese follows the JIS standards tradition by default, a document in Simplified
+Chinese follows GB/T 15834, and a document in Traditional Chinese follows the
+Taiwan handbook. The default tradition of each language can be changed at the
+document level with the punctuation attributes.
+
+`:punctuation-profile:` names the tradition as a written-language code, and
+`:punctuation-variant:` names the style where a tradition carries several
+(just as a document may follow either of two national styles):
+
+[source,asciidoc]
+----
+:punctuation-profile: jpn-Jpan
+:punctuation-variant: koumbun
+----
+
+The Japanese tradition carries two styles: `jis` (the JIS Z 8301 standards
+tradition, whose reading comma is the fullwidth comma) and `koumbun` (the
+government-document tradition, whose reading comma is the ideographic comma).
+
+Traditional Chinese in Hong Kong carries `chinese_traditional` (corner quotes,
+as in general Hong Kong usage) and `english_influenced` (curly quotes, as used
+in the Civil Service Bureau's own manual):
+
+[source,asciidoc]
+----
+:language: zh
+:script: Hant
+:locale: zh-HK
+:punctuation-variant: english_influenced
+----
+
+A document that states its region (here `:locale: zh-HK`, or a regionful
+`:language: zh-TW`) follows that region's tradition automatically; the region
+identity selects the profile where a language pack serves more than one region.
+The variant names are strict: naming `english_influenced` on a Taiwan document
+fails the build, with a message naming the variants the tradition carries.
+Unknown profile codes and unknown variants always fail loudly -- punctuation
+never falls back silently to another tradition.
+
+Where a tradition admits alternative forms, `:punctuation-forms:` selects the
+style-level choice, and `:punctuation-overrides:` carries the document's own
+choice over it, as `construct=form` pairs:
+
+[source,asciidoc]
+----
+:punctuation-forms: quote=corner
+:punctuation-overrides: parenthetical=parens
+----
+
+Only forms the tradition admits can be named; anything else fails the build
+naming the forms the profile carries.
+
+As with all localisation, the document's own `:i18nyaml:` file or `i18nhash`
+still overrides individual marks: the punctuation attributes choose the
+tradition, and your YAML always wins.
+
+
 === Content specification
 
 localized string variants can be specified using the

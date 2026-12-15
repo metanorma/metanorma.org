@@ -250,6 +250,32 @@ The script of the document (ISO 15924). Defaults to `Latn`. Must be supplied as
 The locale of the document (currently expected to be a two-letter country code,
 ISO 3166-1 alpha-2). [added in https://github.com/metanorma/metanorma-standoc/releases/tag/2.2.4]
 
+`:punctuation-profile:`::
+The written-language punctuation tradition the document follows, as a written-language
+code: `jpn-Jpan`, `zho-Hant-TW`, `zho-Hant-HK`, `eng-Latn`, and the other codes carried by the
+https://github.com/rhoella/rhoella/tree/main/profiles/punctuation[punctuation profiles].
+Overrides the default tradition of the document's language pack.
+See link:/author/topics/languages#punctuation-tradition[Punctuation tradition].
+[added in https://github.com/metanorma/metanorma-standoc/releases/tag/v3.1.2]
+
+`:punctuation-variant:`::
+Where the tradition carries several named styles, the style the document follows:
+`jis` or `koumbun` for Japanese, `chinese_traditional` or `english_influenced` for
+Traditional Chinese in Hong Kong. Unknown names fail the build, naming the variants
+the profile carries — never a silent fallback.
+See link:/author/topics/languages#punctuation-tradition[Punctuation tradition].
+
+`:punctuation-forms:`::
+Style-level selection among the alternative forms a tradition admits, as comma-separated
+`construct=form` pairs (e.g. `quote=corner`). An unadmitted form fails the build.
+See link:/author/topics/languages#punctuation-tradition[Punctuation tradition].
+
+`:punctuation-overrides:`::
+The document's own choices, taking precedence over `:punctuation-forms:`, as
+comma-separated `construct=form` pairs (e.g. `parenthetical=parens`). Only forms the
+tradition admits can be named.
+See link:/author/topics/languages#punctuation-tradition[Punctuation tradition].
+
 `:boilerplate-authority:`::
 File containing predefined text of document, in Metanorma XML. The document
 predefined text needs to follow the structure described in
