@@ -1,0 +1,89 @@
+---
+layout: gb-flavor
+---
+
+= Drafting explanations (编制说明)
+
+== Purpose
+
+A drafting explanation (编制说明) accompanies a draft GB standard during the
+drafting process. Metanorma-GB authors it as a document of its own, with
+`:doctype: drafting-explanation`.
+
+== What is authored in Metanorma
+
+Only the drafting explanation is a Metanorma document. It is written the same
+way as a standard, with these differences:
+
+* The cover shows the composed title 《standard title》编制说明 (in English,
+the standard title followed by "Drafting explanation"), the draft number and
+the draft category (文稿类别, such as 征求意见稿).
+* The cover has no ICS/CCS lines and no publication or implementation dates.
+* The draft number is the same as that of the draft standard it explains.
+It comes from `:mandate:` and `:prefix:`, as for the standard, not from the
+document type.
+* The document is not checked for ISO section order or mandatory sections,
+and gets no generated scope, normative references or terms clauses.
+
+== Attributes
+
+Use the same document attributes as for the draft standard (see
+link:/flavors/gb/ref/document-attributes/[Document attributes]). In particular:
+
+`:doctype: drafting-explanation`::
+Selects the drafting explanation.
+
+`:title-main-zh:` and other `:title-*:` attributes::
+Give the title of the *standard being explained*. The cover title
+《...》编制说明 is composed from them.
+
+`:mandate:`, `:prefix:`, `:docnumber:`::
+Give the draft number, identical to the draft standard's.
+
+`:docstage:` or `:draft-category:`::
+Gives the draft category shown on the cover. For example `:draft-category:
+draft-for-comments` shows 征求意见稿.
+
+== Sections
+
+Any clauses are accepted, in any order; Metanorma-GB does not enforce a
+heading order for drafting explanations. A typical explanation uses clauses
+such as 工作简况 and ends with 其他.
+
+== Example
+
+[source,asciidoc]
+----
+= 棉短绒
+:doctype: drafting-explanation
+:docnumber: 20223
+:mandate: recommended
+:language: zh
+:script: Hans
+:docstage: 30
+:title-main-zh: 棉短绒
+:title-main-en: Cotton linter
+
+== 工作简况
+
+本标准的任务来源、起草过程和主要起草人。
+
+== 其他
+
+需要说明的其他事项。
+----
+
+== Process forms stay in Word
+
+The other records of the drafting process are filled in as forms. They are
+*not* Metanorma documents, are out of scope for Metanorma-GB, and stay in Word:
+
+* 会签页
+* 征求意见表
+* 函审单
+* 函审报告
+* 审查代表名单
+* 汇总表
+
+Metanorma-GB does not produce, validate or convert these forms, including the
+SET 2025 form templates.
