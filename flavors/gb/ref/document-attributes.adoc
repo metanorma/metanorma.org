@@ -98,6 +98,10 @@ citations; e.g. `clause 7-9, clause 11`
 `:technical-committee-type:`::
 The type of the technical committee (`technical` or `provisional`).
 
+`:technical-committee:`::
+The technical committee of the standard. (Also `:technical-committee_2:`,
+`:technical-committee_3:`...)
+
 `:issuer:`::
 The issuer of the standard. This is the authority which authors, manages, and issues the standard. For social standards, this is the social group; for enterprise standards, this is the company. The issuer appears on the standard frontispiece. By default, the issuer is inferred from the prefix of the standard; this attribute overrides the value inferred from the prefix. It is required for social and entperprise standards.
 
@@ -109,6 +113,32 @@ The party which proposed the standard.
 
 `:authority:`::
 The authority which sponsored the standard.
+
+The organisation attributes (`:issuer:`, `:publisher:`, `:proposer:`,
+`:authority:`, `:author-committee:`, `:technical-committee:`) take one
+language variant per language. The suffixless attribute is in the
+document language (the `:language:` attribute); a `-zh` or `-en` suffixed
+attribute gives the equivalent in that language. For an English document:
+
+[source,asciidoc]
+--
+:language: en
+:proposer: State Cryptography Administration
+:proposer-zh: 国家密码管理局
+--
+
+and for a Chinese document:
+
+[source,asciidoc]
+--
+:language: zh
+:proposer: 国家密码管理局
+:proposer-en: State Cryptography Administration
+--
+
+Each variant becomes a language-tagged organisation name
+(`<name language="en">`, `<name language="zh">`), and the generated
+foreword text uses the name of the document language.
 
 `:author:`::
 The individuals who drafted the standard.
