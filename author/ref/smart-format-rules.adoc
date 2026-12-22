@@ -1,0 +1,56 @@
+---
+layout: author-docs
+title: SmartFormat rules
+---
+
+== SmartFormat rules
+
+Metanorma's smart formatting is a deterministic, ordered list of plain-text
+typography rules. It does not parse XML or HTML, and it does not use any
+language-specific contraction or word lists. The rules below are the complete
+list; they are applied in the order shown, to the text of each node after HTML
+entity decoding and before the final HTML entity encoding.
+
+Language-aware suggestions (for example, from kotoshu) are not part of
+SmartFormat; when a rule does not produce the typography required for a
+language, authors should enter the literal Unicode characters or use the
+document-level bypasses described in
+link:/author/ref/document-attributes#smart-quotes[Smart quotes].
+
+[cols="1,3,3",options="header"]
+|===
+|# |Rule |Effect
+
+|1 |`spaced-dash` |A hyphen or double hyphen flanked by spaces becomes an em dash (U+2014) with thin spaces (U+2009) around it. Example: +A - B+ becomes an em dash flanked by thin spaces.
+|2 |`double-hyphen` |Any remaining double hyphen becomes an em dash (U+2014). Example: +A--B+ becomes +A—B+.
+|3 |`cjk-space-before-quote` |Temporarily inserts a hair space between a CJK character and a following straight single or double quote so the quote rules see a word boundary.
+|4 |`cjk-space-after-quote` |Temporarily inserts a hair space between a straight single or double quote and a following CJK character so the quote rules see a word boundary.
+|5 |`apostrophe-midword` |An apostrophe between two non-space characters becomes a closing apostrophe (`’`). Example: +Sana'a+ becomes +Sana’a+.
+|6 |`double-quote-open-after-space` |A double quote after a space becomes an opening double quote (`“`) unless immediately followed by a space.
+|7 |`double-quote-close-before-space` |A double quote before a space becomes a closing double quote (`”`).
+|8 |`single-quote-close-before-space-dot` |A single quote before a space or period becomes a closing apostrophe (`’`).
+|9 |`ellipsis` |Three periods (`...`) become an ellipsis (U+2026).
+|10 |`double-quote-open-after-dash` |A double quote after an en dash or em dash becomes an opening double quote (`“`), except before closing punctuation or end of text.
+|11 |`single-quote-open-after-dash` |A single quote after an en dash or em dash becomes an opening single quote (`‘`), except before closing punctuation, a digit, or end of text.
+|12 |`trademark-tm-lowercase` |`(tm)` becomes the trademark sign (`™`).
+|13 |`trademark-tm-uppercase` |`(TM)` becomes the trademark sign (`™`).
+|14 |`copyright-c-before-number` |`(c)` or `(C)` followed by optional spaces and a digit becomes the copyright sign (`©`).
+|15 |`registered-r-attached` |`(r)` or `(R)` attached to a preceding word becomes the registered sign (`®`).
+|16 |`double-quoted-slash` |A slash enclosed in double quotes (`"/"`) becomes `”/“`.
+|17 |`single-quoted-slash` |A slash enclosed in single quotes (`'/'`) becomes `’/‘`.
+|18 |`double-quote-close-before-colon-semicolon` |A double quote before `:` or `;` becomes a closing double quote (`”`).
+|19 |`single-quote-open-after-space-bracket` |A single quote after a space, line start, double quote, open parenthesis or open bracket becomes an opening single quote (`‘`).
+|20 |`apostrophe-midword-strict` |An apostrophe between two non-space characters becomes a closing apostrophe (`’`).
+|21 |`double-quote-open-after-space-bracket` |A double quote after a space, line start, open parenthesis or open bracket becomes an opening double quote (`“`) unless followed by a space.
+|22 |`double-quote-close` |Any remaining double quote becomes a closing double quote (`”`).
+|23 |`single-quote-close` |A single quote before a space, period or end of text becomes a closing apostrophe (`’`).
+|24 |`numeric-multiplication` |A lowercase `x` between two integers becomes a multiplication sign (`×`). Example: +1x2+ becomes +1×2+.
+|25 |`cjk-trim-space-after` |Removes the temporary hair space after a CJK character.
+|26 |`cjk-trim-space-before` |Removes the temporary hair space before a CJK character.
+|===
+
+The rule ids above are the stable identifiers in
+`Metanorma::Utils::SmartFormat::RULES`; each entry in the code also carries a
+description and its trigger flags. The two temporary CJK space rules exist only
+to make the quote rules see a boundary around CJK text; they are removed by
+rules 25 and 26.
