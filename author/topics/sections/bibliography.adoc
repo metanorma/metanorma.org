@@ -1643,6 +1643,22 @@ The following encoding will hide the particular bibliographic reference.
 --
 ====
 
+[[nostatus]]
+=== Suppressing status footnotes with `nostatus()`
+
+References to withdrawn, replaced, or under-preparation standards can carry a
+status footnote ("Withdrawn.", "Cancelled and replaced by ...", "Under
+preparation."). A specific reference can suppress that footnote with the
+`nostatus(...)` processing flag:
+
+[source,asciidoc]
+--
+[bibliography]
+== Normative references
+
+* [[[iso32000_1,nostatus(ISO 32000-1:2008)]]]
+--
+
 === CSV notation
 
 The notation shown up to this point for reference processing flags has the
@@ -1669,6 +1685,7 @@ The CSV-based notation has the following keys:
 `nofetch`:: `true`|`false`
 `hidden`:: `true`|`false`
 `dropid`:: `true`|`false`
+`nostatus`:: `true`|`false`
 `local-file`:: (filename of local Relaton cache)
 `repo`:: (repository name)/(document entry)
 `path`:: (file path)
