@@ -1253,9 +1253,10 @@ the downstream outputs). Available values below:
 *** text in monospace.
 
 `false`::: The AsciiDoc default is used to generate smart quotes:
-`"&#x060; &#x060;"`, `'&#x060; &#x060;'`. The rules for smart formatting follow
-the https://github.com/pbhogan/sterile[sterile] gem, and are given in
-https://github.com/pbhogan/sterile/blob/main/lib/sterile/data/smart_format_rules.rb[smart_format_rules.rb].
+`"&#x060; &#x060;"`, `'&#x060; &#x060;'`. Metanorma's smart formatting is a
+deterministic, ordered list of plain-text typography rules; every rule is listed
+in link:/author/ref/smart-format-rules[SmartFormat rules]. The rules are
+language-neutral and contain no language-specific word lists.
 In particular:
 
 * `"` and `'` followed by space, with optional punctuation intervening, are treated as closing,
@@ -1263,14 +1264,14 @@ and converted to smart closing quotes `”` and `’`.
 * `"` and `'` preceded by space, with optional punctuation intervening, are treated as opening,
 and converted to smart opening quotes `“` and `‘`.
 * Midword apostrophes are treated as closing: `Sana'a` becomes `Sana’a`.
-* Initial apostrophes before numerals are treated as closing: `'80s` becomes `’80s`.
 * There are many possible exceptions to these default rules, such as initial apostrophes
 (`fish ’n’ chips`), and quote pairs used to illustrate the punctuation (`Use smart quotes (" ")`).
 For such cases, use either real smart quotes (the literal characters `“ ” ‘ ’`) or the Asciidoc
 ASCII codes, `"&#x060; &#x060;"`, `'&#x060; &#x060;'`
 
-The smart quotes converted by Metanorma postprocessing are specifically those of English.
-Other languages' smart quotes will need to be entered as the correct characters.
+Smart formatting does not infer language-specific quotation marks; enter the
+correct Unicode quote characters explicitly when another language's convention
+is required.
 
 NOTE: `:smartquotes:` is a document-wide toggle. To keep *specific* runs of text as
 straight quotes while the rest of the document remains smart-quoted — for example,
