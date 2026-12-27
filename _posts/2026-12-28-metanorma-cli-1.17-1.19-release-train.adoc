@@ -1,0 +1,270 @@
+---
+layout: post
+title: "Metanorma CLI 1.17–1.19: tebako distribution and the rebuilt toolchain"
+date: 2026-12-28
+categories: news release
+
+authors:
+  - name: Ronald Tse
+    email: ronald.tse@ribose.com
+    social_links:
+    - https://github.com/ronaldtse
+
+excerpt: >-
+  Between August and December 2026 the Metanorma CLI moved on two fronts at
+  once: tebako packaging took the Ruby, Java and C toolchains out of
+  installation, and the 1.18 and 1.19 lines rebuilt what runs behind the
+  command — model-driven monogems, the leptris XML family, a typed document
+  model, and HTML, DOCX and STS output generated from it.
+redirect_from:
+  - /blog/2026-12-04-metanorma-cli-1.19.0-release/
+---
+
+Metanorma CLI 1.17.0 reached RubyGems on 2026-08-18. On 2026-12-04, 1.19.0
+shipped with HTML, DOCX and STS output generated from a typed document model
+instead of from the AsciiDoc source. Between those two dates the `metanorma`
+command a user compiles with did not change, and almost everything behind it
+did.
+
+Two fronts were open at once. The first is distribution: how Metanorma
+arrives on a machine. The second is the toolchain itself: the identifier and
+bibliography libraries, the XML serialization layer, the document model the
+outputs are generated from, and the version of Ruby the whole stack runs on.
+This post follows both, keeps the measured claims together with how they were
+measured, and leaves the per-version detail to the
+https://github.com/metanorma/metanorma-cli/releases[release list] and the
+https://github.com/metanorma/metanorma-cli/compare/v1.17.0...v1.19.0[compare
+view from v1.17.0 to v1.19.0].
+
+== Installing Metanorma stopped being a toolchain problem
+
+Installing Metanorma from source gems had always meant assembling three
+dependency chains before a single document could be compiled: a Ruby
+interpreter of a compatible line, a working native-extension toolchain for
+gems such as Nokogiri, and a Java runtime for PDF production through mn2pdf.
+Each chain differs across macOS, Linux and Windows, each drifts independently
+of the document the author is trying to write, and each fails in its own
+vocabulary when it breaks.
+
+The tebako packaging ecosystem removes those chains from the author's path.
+tebako distributes software as read-only filesystem images that are mounted
+in-process and never extracted, and pairs them with shared, content-addressed
+language runtimes downloaded once per machine and verified against published
+digests. Metanorma CLI 1.17.0 was published that way as payload release
+1.17.0-4 on 2026-09-29: forty-two assets, of which fourteen are payload
+images spanning two Ruby lines and seven platform triplets, each with a
+detached OpenPGP signature and a gem-closure inventory.
+
+The two lines are the point. The default line rides Ruby 4.0.7, the current
+feature line, and is what an unqualified install resolves. The compatibility
+line, published as the flavor `1.17.0-ruby3.3`, rides Ruby 3.3.12 and serves
+workflows pinned to the Ruby 3.3 ABI, because native-extension payloads lock
+to the ABI line they were built against. A project pins its line in its own
+`.tebako-tools.yaml`, so two documents on one machine can ride different Ruby
+lines without interfering.
+
+Installing is then one command, after the tebako tools themselves:
+
+[source,shell]
+----
+brew install tamatebako/tap/tebako
+tebako install metanorma@1.17.0
+----
+
+The compatibility line is installed by naming its flavor:
+
+[source,shell]
+----
+tebako install metanorma@1.17.0-ruby3.3
+----
+
+No Ruby, no C toolchain and no Java installation is required on the host: the
+Ruby 4.0.7, Eclipse Temurin 21.0.12 and Python 3.14.7 runtimes that
+Metanorma's composition declares are resolved by tebako into a shared machine
+cache. Integrity and authenticity are enforced at install time through SHA-256
+trust anchors and OpenPGP signatures, verification never runs per invocation,
+and an environment that requires signed artifacts can set
+`TEBAKO_REQUIRE_SIGNED=1` to fail closed on anything unsigned. Failure modes
+are named errors with stable exit codes — an offline request for a runtime
+line that is not cached is refused with a named error (exit 69) rather than a
+crash or a silent fallback.
+
+The full account of that release — what the fourteen images contain, how the
+verification was run, and what remains out of scope, including the Windows
+installer legs of the packed distribution — is in
+link:/blog/2026-09-29-metanorma-cli-1.17.0-tebako-distribution[Metanorma CLI
+1.17.0 is now distributed through tebako].
+
+== The 1.18 line replaced what the toolchain is made of
+
+If 1.17.0 changed how Metanorma is installed, 1.18.7 — the first stable
+release of the 1.18 line, on RubyGems and on Docker Hub as
+`metanorma/metanorma:1.18.7` with the identical dependency set — changed what
+it is made of. Four replacements carry the release.
+
+The identifier and bibliography families became two model-driven monogems.
+The eleven `pubid-*` gems are consolidated into pubid 2.0, whose parsers are
+driven by declarative models on lutaml-model rather than hand-written rule
+code; one gem now understands the identifier syntax of over sixty issuing
+bodies — the previous eleven, joined by the likes of Adobe, AMCA, ANSI, arXiv,
+ASHRAE, ASME, ASTM, BIPM, Calconnect, CIE, CSA, DOI, GB, GOST, IALA, IANA,
+OASIS, SAE, 3GPP, W3C, WMO and XSF — rendering identifiers
+as citations, as URNs and through automatic format detection from a single
+ruleset. The thirty `relaton-*` gems folded into relaton 3.1 in the same way:
+thirty-seven bibliographic sources in one gem, with the rendering pipeline and
+the command-line interface that used to be separate gems now part of the one
+library, so a citation retrieved by any flavor renders through the same code
+path as every other flavor.
+
+The XML serialization layer was replaced in full. Metanorma's XML handling
+moved from Nokogiri, which binds to libxml2, to the leptris family: leptris
+for XML, HTML and XSLT, yeptris for schema validation, and moxml 0.6 as the
+document-adapter seam the whole stack now programs against. Nokogiri remains
+in the dependency tree only through third-party libraries.
+
+The numbers for that swap come from a stated method, not a slogan. On a
+one-megabyte Metanorma document, a parse, full node walk and serialize round
+trip through leptris runs 2.46 times faster than through Nokogiri — 1.35 ms
+against 3.32 ms per iteration, benchmarked in the released container with the
+default parser settings — with the advantage growing with document size; on a
+170-kilobyte document the round trip is 1.18 times faster, and resident memory
+is comparable across both engines. Schema validation, previously handled by
+shelling out to the Java-based Jing, now runs in-process with native
+diagnostics, which removes a JVM dependency from validation entirely.
+
+The fourth replacement is the one the 1.19 line builds on.
+metanorma-document 0.5 introduces a round-trippable, lutaml-model-typed model
+of the Metanorma XML document, and it is the basis of the toolchain's second
+stage: processors that read a compiled document and emit output, instead of
+parsing AsciiDoc source again. Its first users in 1.18.7 are the new output
+engines — uniword 1.7 for DOCX, the STS validator, and the flavor taste
+system for HTML themes — and features such as update units for amendment and
+revision records are declared against it. STS generation became a validated
+pipeline in the same release: documents converted to ISO/NISO STS are checked
+against the NISO STS XSD as part of the conversion. metanorma-mirror 1.0 ships
+on the same model.
+
+Two more things in 1.18.7 deserve to be named here rather than left in a
+ledger. The platform moved to Ruby 4.0: the Docker image runs Ruby 4.0.7 on
+both the Debian and Alpine variants, sixty-two gems left the dependency set
+and thirty-three joined it, and fontist 3.0 on the formulas v3 line, mn2pdf
+2.74 and mnconvert 1.89 came with them. And the style-rule engines for the two
+heaviest flavors became shipping, documented catalogs: the ISO flavor carries
+one hundred and forty-seven findings (`ISO_1` through `ISO_147`) covering
+terminology, cross-references, tables and the ISO House Style, each with a
+code, a severity and a category; the IETF flavor carries twenty-one
+(`IETF_1` through `IETF_21`) together with its stream validation rules and the
+idnits3 compatibility gates for RFC submission. Both are published with their
+full finding lists at
+link:/flavors/iso/topics/validation-catalog/[the ISO validation catalog] and
+link:/flavors/ietf/topics/validation-catalog/[the IETF validation catalog],
+and the same rule profiles are importable by other flavors, with BSI the first
+consumer.
+
+The renderer corrections of that release — Word output restoring inline
+formulas as native equations and returning dropped block content, duplicate
+identifiers failing the build at the correct stage instead of truncating a
+PDF silently, ISO draft-stage references surviving rendering, the IALA corpus
+of twenty-five documents compiling end to end — are recorded in full in
+link:/blog/2026-11-23-metanorma-cli-1.18.7-stable-release[the 1.18.7 release
+post].
+
+== The 1.19 line moved the outputs onto the document model
+
+1.19.0, released 2026-12-04, completes the move. The 1.19 line replaces the
+downstream half of the toolchain: HTML, DOCX and STS outputs are generated
+through `metanorma-document`, the flavor launch set rides the new render
+seam, and the XML remains the interchange form. The CLI pins its direct
+runtime dependencies at the versions the wave validated — the full stack from
+`metanorma` 2.5.34 through `metanorma-standoc` 3.5.42 and the flavor gems —
+so an installation of this CLI resolves exactly the constellation that was
+tested. `metanorma/metanorma:1.19.0` is published for linux/amd64 and
+linux/arm64, with the Alpine and Windows variants alongside, and `:latest`
+follows it.
+
+The release also carries the repairs that a move of that size turns up.
+Glossarist datasets written by the glossarist 2.x tooling — one multi-document
+stream per concept under `concept/`, localized concepts first and the main
+concept last — load again, the main concept assembled with all its
+localizations instead of each file being read as its first document alone.
+The IETF flavor gained its LADL label-style profile and resolves the flavor
+theme at render time, dropping the vestigial theme key. The OIML flavor
+renders the ILAC-OIML dual-published document, the O04 item of the sign-off
+checklist, with the r060 goldens rebaselined onto the current math emitter.
+`metanorma` 2.5.34 adds opt-in per-phase compile timing, a `rake release:order`
+task that prints the family gems in dependency-first order from the resolved
+bundle, a full-flow mn-samples check for each launch flavor, and the RubyGems
+install smoke script used as a release gate. The PDF/XSLT updates from
+mn-native-pdf ship across the IEEE, IHO, OGC, RIBOSE, CC, JIS, Plateau, Taste
+and IEC flavors.
+
+== What was measured, and what was only checked
+
+The evidence across these three releases is of two kinds, and the difference
+matters.
+
+The leptris figures are a measurement with a stated method: document size,
+the operations timed, the per-iteration times, the container and parser
+settings it ran in, and the direction of the trend as documents grow. Resident
+memory is reported as comparable rather than as a win.
+
+The rest is verification, and it is reported as such. The tebako payload was
+exercised end to end on 2026-09-29 on a clean macOS machine with an empty
+store: one install resolved the three runtimes, every image in the resulting
+store was verified byte-by-byte as a LimniFS image, a Metanorma ISO document
+was compiled through the full pipeline including the spawned Java edge that
+runs jing and mn2pdf, the compatibility flavor resolved Ruby 3.3.12 as
+declared, and an offline request for the 3.3 line on a machine holding only
+the 4.0 line was refused with the named error the distribution promises. The
+published bytes were checked against the registry that serves them, including
+the Linux musl image's SHA-256 against its registry row.
+
+1.19.0 states its own validation limit: 22 of the 24 `mn-samples-*`
+repositories rendered locally on the released gems with this CLI, and the two
+that did not — `mn-samples-jis` and `mn-samples-icc` — fail identically on
+their own `main` CI for reasons unrelated to the wave. The ISO DOCX output
+that uniword produces is still an alpha technology preview; the DOC (MHTML)
+output remains the submission-grade format for ISO documents.
+
+== Upgrade notes
+
+The toolchain line is now Ruby 4.0. Projects pinned to Ruby 3.3 should stay on
+the 1.17 series until their runtime moves; the tebako compatibility flavor
+`1.17.0-ruby3.3` exists for exactly that case. Projects pinning individual
+`relaton-*` or `pubid-*` gems should pin `relaton` and `pubid` instead,
+because the family gems no longer exist. The `un`, `m3aawg` and `gb` flavors
+returned to the default image bundle in 1.18.7, and the OIML flavor is new in
+that line.
+
+[source,shell]
+----
+gem install metanorma-cli -v 1.19.0
+docker pull metanorma/metanorma:1.19.0
+----
+
+The packed (tebako) distribution continues alongside the gem and the Docker
+image, with the install command unchanged from the 1.17 series.
+
+== Versions in this train
+
+The 1.17.0 and 1.18.7 detail is in the two articles linked above; the full gem
+ledger of the 1.19.0 wave is in the
+https://github.com/metanorma/metanorma-cli/releases/tag/v1.19.0[1.19.0 release
+record]. Each version below links to its own release.
+
+[cols="1,1,3",options="header"]
+|===
+| Version | Released | What it changed
+
+| https://github.com/metanorma/metanorma-cli/releases/tag/v1.17.0[1.17.0]
+| 2026-08-18
+| The tebako distribution line begins: fourteen signed payload images across two Ruby lines (4.0.7 and 3.3.12) and seven platform triplets, one-command install with no host toolchain.
+
+| https://github.com/metanorma/metanorma-cli/releases/tag/v1.18.7[1.18.7]
+| 2026-11-23
+| First stable release of the 1.18 line: pubid 2.0 and relaton 3.1 monogems, the leptris family replacing Nokogiri, the typed document model, DOCX and STS output paths, the ISO and IETF validation catalogs, Ruby 4.0.
+
+| https://github.com/metanorma/metanorma-cli/releases/tag/v1.19.0[1.19.0]
+| 2026-12-04
+| HTML, DOCX and STS output generated through metanorma-document, the glossarist stream-layout fix, the IETF LADL label style, the ILAC-OIML dual-published document, per-phase compile timing.
+|===
