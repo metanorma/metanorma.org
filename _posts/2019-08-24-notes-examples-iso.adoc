@@ -108,6 +108,26 @@ NOTE: Typical AsciiDoc input allows multiple block types to be contained
 within a note, consistent with its treatment of
 other admonitions; a note can contain tables, lists, and so on.
 
+== Related admonition behaviour in Metanorma
+
+A few rules around notes go beyond ISO styling. A note that immediately follows
+a list, formula, figure or table is automatically folded into that element, and
+numbered with it; the `keep-separate` attribute on the note prevents this. Notes
+and admonitions can also be given a type through the `type` attribute, and a
+note can be marked as a terminology note with `%termnote` when it appears
+outside a terms section (for instance in an Amendment). Admonitions can be
+stated to apply to the whole document with `beforeclauses=true`, rendered on the
+cover page with `coverpage=true`, and their type label suppressed with
+`notag=true`.
+
+Metanorma's admonition types are not limited to the five that typical AsciiDoc
+supports (NOTE, TIP, IMPORTANT, CAUTION and WARNING): EDITOR, TODO, DANGER and
+SAFETY PRECAUTION are also recognised, and there are types such as `statement`,
+`editorial` and `box` that are selected with a `type` attribute. For an ISO
+document, the relevant types are the ones the ISO Directives define: the
+`Caution`, `Warning` and `Important` message types refer to ISO/IEC Guide 51 and
+ISO 78-2.
+
 
 == EXAMPLEs accepts heterogeneous input
 

@@ -33,6 +33,18 @@ Metanorma now supports using https://yaml.org/[YAML^] files as a data source.
 In English, that means you can now bust out YAML data as AsciiDoc elements with
 the newly implemented template mini-language.
 
+A note on versions: the `yaml2text` block was introduced in metanorma-standoc
+v1.3.25, and the brace syntax described in this post was supported between
+v1.3.25 and v1.5.3. From v1.5.3 the block uses Liquid (see
+link:/blog/2020-09-20-yaml2text-supports-yaml-with-liquid[the revised post] for
+the current syntax), and the block is now deprecated in favour of the
+link:/author/topics/automation/data-to-text[data2text] command.
+
+One rule applies to every example below: interpolation resolves against the
+context name defined in the block first, and then against the AsciiDoc
+attributes of the document. The YAML file path is relative to the directory of
+the AsciiDoc file that defines the block.
+
 In this blog post, we'll see how this is done.
 
 == Meet the yaml2text block
@@ -60,6 +72,10 @@ is relative to the directory of the AsciiDoc file defining the block.
 by curly braces.
 
 That's the gist of it.
+
+The block can be delimited either with the open block syntax (`--`) or with a
+source block delimiter (`----` or more dashes); the content between the
+delimiters is the template.
 
 Next, we'll see how various YAML data structures can be represented:
 

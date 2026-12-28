@@ -57,6 +57,14 @@ Metanorma-IEC covers the following document types:
 * Guide (https://www.iec.ch/members_experts/refdocs/[ISO/IEC DIR 1:2019 + IEC SUP:2019, Annex A])
 * Interpretation sheet (https://www.iec.ch/members_experts/refdocs/[ISO/IEC DIR 1:2019 + IEC SUP:2019, 2.10.5])
 
+The list is not the same as the ISO one. IEC does not publish an International
+Workshop Agreement, and it does publish an Interpretation Sheet, so the
+`:doctype:` values accepted by the IEC flavour are `international-standard`,
+`technical-specification`, `technical-report`,
+`publicly-available-specification`, `guide` and `interpretation-sheet`.
+Everything else about a document's metadata (the title attributes, the
+identifiers, the bibliography) is shared with ISO.
+
 .The wizard conjuring forth the IEC processor
 image::/assets/blog/2019-09-02.png[The wizard conjuring forth the IEC processor]
 
@@ -84,6 +92,39 @@ are named consistently with the rest of Metanorma.)
 (in English or French),
 and displays it at the appropriate location in Word and HTML output.
 
+=== The IEC stage codes
+
+The IEC flavour accepts the ISO International Harmonized Stage Codes in
+`:docstage:` and `:docsubstage:` and maps them to the IEC stage codes. The
+mapping follows ISO/IEC DIR 1:2019 + IEC SUP:2019, Annex SH, checked against
+the IEC's published stage codes and workflow. A few examples of the mapping:
+ISO stage `00` substage `00` is the IEC code PWI; `20`/`99` is ACD ("approved
+for CD"); `30`/`20` is CD; `40`/`20` is CCDV; `50`/`20` is CFDIS; `60`/`60` is
+PPUB (publication issued); and `95`/`99` is WPUB (publication withdrawn).
+
+There is also a shorthand. An IEC project stage abbreviation entered under
+`:stage:` is recognised and broken down into the corresponding harmonized stage
+and substage: `:stage: ACD` is equivalent to `:docstage: 20` and
+`:docsubstage: 99`. Where the IEC code carries an iteration number, such as
+`8CD`, the `:iteration:` attribute is set accordingly: `:stage: 8CD` means
+stage `35`, substage `20`, iteration 8. Codes that the IEC Central Office sets
+rather than authors (comment compilation, vote reports, translation and so on)
+are deliberately not represented.
+
+=== Parts, subparts and other IEC attributes
+
+An IEC document can have both a part and a subpart, which an ISO document
+cannot; `:partnumber:` takes `{part}-{subpart}`, with both fields numerals.
+IEC also has document attributes that ISO does not: `:function:` to record
+whether the document is an EMC, safety, environment or quality-assurance
+document, and `:horizontal:` for horizontal standards. Its cover page attributes
+include `:price-code:`, `:accessibility-color-inside:`, `:cen-processing:`,
+`:secretary:` and `:interest-to-committees:`.
+
+The IEC flavour also builds a circulation cover page for FDIS drafts. It is
+populated for PDF output only (not HTML or DOC), and most of its data comes
+from document attributes; the "`Note from TC/SC Officers`" text is taken from a
+note in the document body with that title.
 
 == Usage of Metanorma-IEC
 
@@ -97,6 +138,10 @@ You can run it in the Metanorma command-line interface as simple as:
 $ metanorma -t iec document.adoc
 ----
 
+The gem inherits from metanorma-iso -- the two standards share the same
+document model, so the Metanorma-IEC XML is identical to Metanorma-ISO's. It
+compiles the source to that XML, validates it against the IEC document model,
+and then converts the XML to HTML and Word.
 
 == Origin
 

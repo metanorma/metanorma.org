@@ -36,9 +36,15 @@ between different systems.
 The latest version, GML 3.2, has been standardized as https://www.iso.org/standard/32554.html[ISO 19136:2007, Geographic information — Geography Markup Language (GML)]
 
 GML's `Dictionary` is a GML object type that provides a mechanism for defining
-terms and their meanings in a GML application schema. It is used to define
-terms and their meanings in a GML application schema, providing a mechanism for
-defining terms and their meanings in a GML application schema.
+terms and their meanings in a GML application schema.
+
+A GML dictionary is a simple container: it has a name and a list of dictionary
+entries, and each entry has a name and a description. In the GML Simple
+Dictionary profile used by the file below, an entry is a `gml:Definition`
+element carrying a code as its name and a human-readable description. That is
+enough to publish a code list, such as the building classifications in the
+example, as machine-readable data: the code stays stable and the description
+says what the code means.
 
 == Data encoding samples
 
@@ -241,6 +247,51 @@ h| Code h| Description
 |===
 
 ====
+
+
+== Choosing the template and the context
+
+The `context` option is what makes the drop reachable from the template. It is a
+name chosen by the document author, and it is the name the template uses to reach
+the `GmlDictionaryDrop`: with `context=dict`, the template writes
+`{{ dict.file_name }}` or iterates over `dict.dictionary_entry`. The context name
+has no meaning outside the block; nothing else in the document is affected by it.
+
+The template itself can be supplied in two ways. It can be an external file,
+named by the `template=` option, or it can be written inline as the body of a
+`lutaml_gml_dictionary` block:
+
+[source,adoc]
+----
+[lutaml_gml_dictionary,"/path/to/dictionary.xml",context=dict]
+--
+{% capture link %}https://www.test.com/{{ dict.file_name }}{% endcapture %}
+
+[cols="3a,22a"]
+|===
+| File Name | {{ dict.file_name }}
+h| URL | {{ link }}
+
+h| Code h| Description
+{% for entry in dict.dictionary_entry %}
+| {{ entry.name }} | {{ entry.description }}
+{% endfor %}
+|===
+--
+----
+
+The inline form uses the same drop and the same Liquid syntax as the external
+file; it is the convenient form for a dictionary that a document shows once,
+while a template file is the practical form when several dictionaries are
+rendered the same way. Because the template is only a Liquid template over the
+drop, one presentation can be reused for every dictionary in a corpus.
+
+The drop exposes what the dictionary contains and nothing more: the name of the
+dictionary, the name of the file it came from, and the array of dictionary
+entries, each with a name and a description. The template decides what to do
+with those values -- the table shown above is just one choice -- so the command
+does not impose a layout on a dictionary. It reads the XML file, converts it to
+the drop, and hands the drop to the template.
 
 
 == Conclusion

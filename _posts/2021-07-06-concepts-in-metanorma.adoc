@@ -65,6 +65,31 @@ The syntax for concept mentions is flexible, and can be as extensive as:
 But for internal document citations, `{{term}}` and `{{term,rendering}}` will
 normally be sufficient.
 
+== What a concept mention becomes
+
+A concept mention is not a rendering shortcut. In the Metanorma Semantic XML it
+becomes a distinct `concept` element, which carries a cross-reference to the
+concept definition, the canonical form of the term designation, and the text to
+be displayed for the term in that instance. Because the element is semantic,
+downstream processing can tell which occurrences of a word are uses of a defined
+concept and which are not. Concept mentions were introduced in
+metanorma-standoc v1.3.14.
+
+In the full syntax only the term is mandatory: the identifier is optional, and
+the display text defaults to the canonical form of the term. If a domain is
+needed to disambiguate between two terms with the same designation, the domain
+is prefixed to the term in angle brackets, for example
+`{{<rice> whole rice}}`. The term must match the source term title for case,
+because case can be used to distinguish terms (an `international standard` is
+not the same term as an `International Standard`). A concept mention can refer
+to any of the preferred or admitted designations of the concepts defined in the
+current document.
+
+A concept mention renders differently depending on where it is used. In a
+"`terms and definitions`" clause, certain flavours (ISO and IEC among them)
+render the mention so as to show where the concept is defined. In the body of
+the document, the rendering of concept mentions is generally not affected.
+
 == Referencing by term defined within document
 
 To cite a concept defined within a document the following syntax can be used.

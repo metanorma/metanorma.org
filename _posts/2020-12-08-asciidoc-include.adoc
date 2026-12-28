@@ -33,6 +33,20 @@ then you can include them in a master document by typing:
 
 The contents of the file replace the `include` macro that invokes it.
 
+== Why the blank lines matter
+
+AsciiDoc is a line-oriented format: a block of content continues until it meets
+a blank line. A list continues until a blank line ends it; a paragraph continues
+until a blank line ends it. The include directive is replaced by the lines of
+the included file *before* the parser reads them, so the blank lines around the
+include are not decoration: they are the structure.
+
+Consider what is on the page after the include lines have been spliced in. If
+`00-foreword.adoc` ends with a list item and `00-introduction.adoc` begins with
+a section heading, and there is no blank line between the two files, the parser
+sees the heading as more of the list item -- the section never starts. This is
+the failure mode the change below exposes.
+
 The AsciiDoc parser used in Metanorma, _Asciidoctor_, is very sensitive to blank lines:
 if a blank line is not used to separate blocks of various kinds from
 each other, bad things will happen.
@@ -60,6 +74,14 @@ That expectation, however, has changed -- all blank lines wrapping the included 
 are now stripped since https://github.com/asciidoctor/asciidoctor/releases/tag/v2.0.11[Asciidoctor 2.0.11],
 released on 2020-11-03.
 
+The change is visible in the Asciidoctor changelog as "`Removing leading and trailing
+blank lines in AsciiDoc include file to match assumption of parser`". The parser
+has always assumed that the include directive splices the file's lines in at the
+point of the directive, so blank lines that merely padded the included file were
+never part of that model. With the padding gone, a file that relied on its own
+trailing blank line to separate it from the next include now has nothing to
+separate it.
+
 As the Asciidoctor User Manual puts it,
 
 ____
@@ -79,7 +101,6 @@ As a result, unpleasant consequences now emerge when include macros are't separa
 (See discussion in https://github.com/asciidoctor/asciidoctor/issues/3878[asciidoctor#3878],
 https://github.com/asciidoctor/asciidoctor/issues/3875[asciidoctor#3875].)
 
-
 == Moving forward
 
 If you don't have blank lines between include macros in your document, and your
@@ -94,4 +115,18 @@ i.e. Start doing this!
 
 \include::sections-en/00-introduction.adoc[]
 ----
+
+The rule of thumb is about what the concatenated result should look like, not
+about the files on disk: put a blank line between two include lines when the
+spliced content must be separated into distinct blocks, and leave them adjacent
+only when the imported lines are meant to be directly adjacent (for example,
+when the second file continues a list started in the first).
+
+Two smaller points go with this. An AsciiDoc file should end with a newline
+character, and trailing whitespace should be removed from the converted
+document -- both good practice in the Metanorma editor's guide. And because the
+include is resolved before parsing, a line number in a Metanorma error message
+refers to the resolved document: the log file written beside the build
+(`*.asciidoc.log.txt`) is that concatenated document, which is where to look to
+find what the reported line refers to.
 

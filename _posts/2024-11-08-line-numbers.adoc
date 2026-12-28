@@ -30,22 +30,47 @@ colleagues, commenting the document, share your opinion about portions of the te
 The line numbers in the source code snippet is indispensable feature that allows to refer the code line in the
 document text.
 
+In a review cycle a page number is not a stable reference: the text reflows with every edit,
+and a quoted phrase is ambiguous as soon as the same phrase appears twice.
+A line number identifies one line of the rendered page, so a comment such as "see line 214"
+still points at the same text after the next round of changes.
+Metanorma can now number both the text of the document and its source code listings.
+
 
 == Document text line numbering
 
 Line numbers for the document text feature currently is available for ISO documents in PDF format and for IEEE draft
 documents in PDF and DOC formats.
+
+The document text numbering is switched on through presentation metadata rather than
+through new AsciiDoc syntax. It does not change how the document is authored or what the
+generated Metanorma XML says about the document's content: it only adds a rendering
+instruction, and the attribute reference records it as a visual-appearance setting whose
+value is `true` or `false` and which currently applies only to the PDF layout.
+
 For IEEE Draft documents this feature is applying automatically, i.e. when the document attributes contain
 the attribute:
 ```
 :docstage: draft
 ```
 
+The IEEE stylesheets emit the same line-numbering instruction whenever the stage of the
+document is `draft`, so an IEEE draft needs no extra attribute in its header to get numbered
+text.
 
 For the line numbers rendering in the ISO PDF documents, add this document attribute
 ```
 :presentation-metadata-linenumbers: true
 ```
+
+The attribute is stored in the generated Metanorma XML as the
+`linenumbers` element under the document's presentation metadata, together with the other
+`presentation-metadata-*` attributes. The ISO PDF stylesheets test that element while building
+the document's page layout; when it reads `true`, the stylesheet writes a line-numbering
+instruction into the formatting tree it produces, and the PDF formatter numbers the lines
+when it renders the page. Because the setting travels through the document model rather
+than through a rendering add-on, the same document can be printed with or without line
+numbers by changing one attribute.
 
 Each line in the PDF (include table text, clause titles) are numbered, except footnotes, page header and footers.
 The line numbers placed at the left page side, with 10mm indent from the left page margin, and have this style:
@@ -91,6 +116,36 @@ Here's how the source code line numbering looks in the PDF:
 .ISO PDF document source code line numbering example
 image::/assets/blog/2024-11-08_2.png[]
 
+The per-block option was added in metanorma-standoc version 2.3.2, together with the
+`source-highlighter` attribute; both were introduced at the same time, and there is a reason
+for that. Line numbering requires syntax highlighting to be enabled. Syntax highlighting is
+on by default, so most documents get numbered listings without any further configuration,
+but a document that has turned the source highlighter off will not show line numbers even
+when the document-wide option is set.
+
+The two ways of enabling the numbering are complementary. The document attribute is the
+convenience switch for a document whose listings are all discussed by line; the `%linenums`
+option is the surgical one, for a document that wants a numbered listing for a single
+snippet that reviewers are arguing about. The option is a normal source block option, so it
+is written next to the language, as `[source%linenums,cpp]`, and it can be combined with the
+other attributes of the source block.
+
+
+=== Line numbers in build logs are a different thing
+
+It is worth separating the line numbers described above from the line numbers that
+Metanorma prints in its build logs. When a document fails validation, some errors are
+identified against the line number of the AsciiDoc source, and because a source document is
+usually assembled from included files, that number refers to the resolved, concatenated
+AsciiDoc document, which Metanorma writes out beside the log as `*.asciidoc.log.txt`. Errors
+raised while validating the generated Metanorma XML against its schema are reported against
+the line number of that XML document, as `XML Line ...`.
+
+Those numbers point at the inputs. The document text line numbers described in this post
+are printed on the rendered page and refer to nothing but the page the reader is looking at.
+The two happen to share a name, but they answer different questions: one tells an author
+where in the source an error is, the other tells a reviewer where in the paper a sentence is.
+
 
 == Conclusion
 
@@ -104,4 +159,6 @@ repository at GitHub!
 * https://www.metanorma.org/author/ref/document-attributes/#visual-appearance[Document attributes for visual appearance]
 
 * https://www.metanorma.org/author/topics/blocks/source/#line-numbering[Source code line numbering]
+
+* https://www.metanorma.org/author/topics/output/validation/[Document validation]
 

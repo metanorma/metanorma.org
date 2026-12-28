@@ -79,6 +79,18 @@ This is as simple as cloning a `git` repository, which will also get you the sam
 git clone git@github.com:metanorma/tex2mn.git
 ----
 
+The project's README describes it in one sentence: it consists of a LaTeX
+document class to write Metanorma documents, and an XSLT stylesheet to convert
+Metanorma documents from LaTeX to AsciiDoc. Its goal is to give LaTeX users a
+simple start with the Metanorma framework.
+
+One version requirement is worth noting. tex2mn depends on a LaTeXML feature
+described in https://github.com/brucemiller/LaTeXML/issues/1153[LaTeXML issue
+1153] and implemented in
+https://github.com/brucemiller/LaTeXML/commit/9a0e7dc5829c1218e409da716d2a50b81472c38e[LaTeXML
+commit 9a0e7dc5], which was scheduled for release in version 0.85. That is why
+the instructions above pin the commit: a distribution's packaged LaTeXML may be
+older than tex2mn needs.
 
 
 == Usage
@@ -96,6 +108,19 @@ These are the beating heart of `tex2mn` and encode how
 Metanorma LaTeX is translated to Metanorma AsciiDoc.
 
 Just copy these three files into the working folder of your projects and you're ready to go.
+
+The README lists the same prerequisites and adds two warnings about the class.
+It is minimal -- its source can be studied easily -- but its syntax is still
+experimental and the details of the LaTeX markup should be treated as liable to
+change. The README also gives the conversion as two commands rather than the
+one pipeline used below, which is the same thing done in two steps: `latexml`
+produces an XML file from the `.tex` source, and `latexmlpost` transforms that
+XML into AsciiDoc using `Metanorma.xsl`.
+
+The conversion is one-way: tex2mn turns a Metanorma LaTeX document into
+Metanorma AsciiDoc, which is then an ordinary Metanorma source file. From there
+the usual Metanorma toolchain takes over -- the `metanorma compile` command
+below is the same command that would be run on a hand-written `.adoc`.
 
 
 === Compiling a sample file
@@ -151,6 +176,10 @@ To target IETF's RFC XML v3 you can run:
 ----
 metanorma compile -t ietf showcase.adoc
 ----
+
+The `metanorma compile` command with the `ietf` flavour translates the document
+into the IETF RFC XML format, and by default then runs the `xml2rfc` tool to
+generate text and HTML versions as well.
 
 That's it! This is all you need to know to get started.
 

@@ -37,6 +37,12 @@ Today, the DOI has become ubiquitous with many publishers and agencies have
 embracing it for not only new publications, but also past publications,
 especially as those publications are reissued online.
 
+For an author, the attraction is simple: the DOI is already printed in the
+article, the book or the conference proceedings being cited, and typing it is a
+good deal less work than transcribing the title, the authors, the journal and
+the date. If the bibliographic record can be looked up from the identifier, the
+citation can be written once and formatted by the toolchain.
+
 == Relaton now supports DOI retrieval
 
 https://www.relaton.org[Relaton], which Metanorma depends on for bibliographic
@@ -71,6 +77,21 @@ https://www.relaton.org/blog/2022-12-28-relaton-doi/[Relaton blog post].
 
 * [[[ref1,doi:10.1515/9783110889406.257]]]
 ----
+
+The identifier string can be prefixed with either `doi:` or `DOI ` (the
+identifier lookup, together with the lookup for ISBN identifiers, was added in
+relaton-cli v1.14.0). The anchor -- `ref1` in the example above -- is still an
+ordinary bibliographic anchor: it is what the text uses to cite the reference,
+and it is independent of the DOI itself. Any anchor name works. The
+documentation for the feature lives in the
+link:/author/topics/sections/bibliography/[bibliography section] of the author
+guide, under "DOI identifier lookup".
+
+The lookup is not limited to one kind of publication: any book, journal
+article, conference paper or dataset with a DOI and a bibliographic record at
+Crossref can be cited this way. The same mechanism was extended to ISBN
+identifiers, through the OpenLibrary API (relaton-cli v1.17.2), with the ISBN
+given in the same position after the anchor.
 
 
 == Amending bibliographic information fetched using DOIs in Metanorma
@@ -132,6 +153,29 @@ information, but no page information.
 
 * The date published is overwritten by the new date 2021. The date the article
 was issued, by contrast, is left alone.
+
+== Later additions: amend and the date cut-off
+
+The bibliographic span notation was introduced in metanorma-standoc v2.3.4. Two
+related features have been added since, and they matter when the fetch result is
+not what the author wants.
+
+The first is the `amend(...)` function, added in metanorma-standoc v3.1.3. A
+reference whose identifier is wrapped in `amend(...)` keeps the auto-fetched
+record, and the bibliographic spans beside it are applied on top of it as
+overrides. Without `amend(...)`, the spans are treated as a full override: the
+auto-fetched information is ignored, and only what the spans say is used. In
+other words, `amend(doi:...)` is for correcting a record that is mostly right,
+and plain `doi:...` with spans is for replacing one.
+
+The second is the auto-fetch bibliographic date cut-off, added in
+metanorma-standoc v3.3.1. When a document is republished, references that carry
+no publication date are fetched as of the document's own publication date,
+rather than as of today; a reference that was published before the document and
+entered a draft afterwards is reported as it stood when the document was
+published. That is a general anti-anachronism measure, and it applies to DOI
+records as much as to any other fetched reference.
+
 
 == Conclusion
 

@@ -42,9 +42,20 @@ describe('extractRedirects (mirror-store)', () => {
   })
 
   it('real-world: envelope without redirects yields an empty list', () => {
-    const path = join(MIRROR_DIR, 'blog', '2018-12-11-writing-metanorma-in-asciadoc.json')
+    const path = join(MIRROR_DIR, 'blog', '2021-06-30-halfway-into-gsod.json')
     expect(existsSync(path)).toBe(true)
     const env = JSON.parse(readFileSync(path, 'utf-8'))
     expect(extractRedirects(env.frontmatter)).toEqual([])
+  })
+
+  it('real-world: merged duplicate carries the archived stub URL', () => {
+    // 2018-12-11-writing-metanorma-in-asciadoc was a placeholder duplicating
+    // the same-day "Writing Metanorma in AsciiDoc" post. The stub is archived
+    // and its URL redirects to the full post.
+    const path = join(MIRROR_DIR, 'blog', '2018-12-11-writing-metanorma-in-asciidoc.json')
+    expect(existsSync(path)).toBe(true)
+    const env = JSON.parse(readFileSync(path, 'utf-8'))
+    expect(extractRedirects(env.frontmatter))
+      .toContain('/blog/2018-12-11-writing-metanorma-in-asciadoc/')
   })
 })

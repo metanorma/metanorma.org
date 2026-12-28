@@ -20,6 +20,23 @@ one's surprise? :-) ) that have firewalls that block access to the Internet.
 The only sanctioned manner to access the Internet in those environments is to
 use an HTTPS or SOCKS proxy server provided by the organization.
 
+== What Metanorma uses the network for
+
+It is worth being precise about what is being proxied. A Metanorma build is
+mostly a local operation: AsciiDoc is read, converted to XML, validated, and
+rendered. The steps that reach the network are the ones that look something up
+or fetch something.
+
+* Bibliography lookups run through Relaton, which retrieves bibliographic
+details from the online sources of the standards bodies.
+* Fonts are installed by Fontist, which downloads font formulas and fonts --
+and shells out to Git to fetch its formulas repository.
+* Templates are fetched with Git.
+
+Those are exactly the steps that fail in a firewalled environment when the
+proxy is not configured, and they are the reason the proxy settings have to be
+given to both Metanorma and Git. Everything else in a build runs locally.
+
 
 == Proxied Internet access
 
@@ -74,6 +91,12 @@ env SOCKS_PROXY=socks5h://socks-proxy.example.org metanorma site generate
 metanorma site generate
 ----
 
+Setting the variable for a single command (the `VAR=value command` form) and
+exporting it for the shell both work identically; the second is what a build
+script usually does. Note that the variable must be present in the environment
+of the process that runs the build: a variable exported in another terminal, or
+in a shell profile that the build does not read, has no effect.
+
 == Non-default proxy ports
 
 Proxies on a non-default port are supported in this pattern:
@@ -106,6 +129,12 @@ HTTP_PROXY=https://user:pass@https-proxy.example.org metanorma site generate
 ----
 SOCKS_PROXY=socks5h://user:pass@socks-proxy.example.org metanorma site generate
 ----
+
+When a SOCKS proxy is in use, the credentials in the URL are handed to the
+SOCKS client as the SOCKS user name and password. Fontist, which Metanorma
+calls to install fonts, applies `SOCKS_PROXY` through the `socksify` library:
+its launcher wraps the command in a SOCKS tunnel when the variable is set, and
+takes the user name and password from the proxy URL.
 
 
 == Proxying Git usage in Metanorma
@@ -152,17 +181,28 @@ git config --global http.proxy 'socks5h://user:pass@socks-proxy.example.org'
 git config --global https.proxy 'socks5h://user:pass@socks-proxy.example.org'
 ----
 
-The list of supported SOCKS protocols for the `{protocol}` field:
+The list of supported SOCKS protocols for the `{protocol}` field, as named by
+cURL, whose proxy scheme vocabulary Metanorma follows:
 
-* `socks://`: for SOCKS below v5
-* `socks5://`: for SOCKS v5
-* `socks5h://`: for SOCKS below v5 + host resolution via SOCKS
+* `socks4://`: SOCKS v4
+* `socks4a://`: SOCKS v4a, with the proxy resolving the host name
+* `socks5://`: SOCKS v5, with the host name resolved locally
+* `socks5h://`: SOCKS v5, with the host name resolved by the proxy
+
+The last distinction matters in a firewall: with `socks5h://` the host name is
+passed to the proxy for resolution, so the local machine never needs to resolve
+an external name; with `socks5://` the name is resolved locally first, which is
+what will fail if the local resolver cannot reach DNS.
 
 You could actually set different proxy behavior for individual Git repositories
 -- for that topic, let's defer to this
 https://gist.github.com/evantoli/f8c23a37eb3558ab8765[great guide]
 on how to use Git proxies (thanks to the GitHub user
 https://github.com/evantoli[evantoli]).
+
+The Metanorma installation guide restates the same point in a single sentence:
+because Metanorma uses Git for templates and for fonts through Fontist, Git must
+also be configured to use the proxy.
 
 
 == Final thoughts
@@ -174,3 +214,5 @@ https://github.com/metanorma/discussions/discussions[Metanorma Discussions]!
 == References
 
 * https://ruby-doc.org/stdlib-2.6.3/libdoc/net/http/rdoc/Net/HTTP.html#class-Net::HTTP-label-Proxies[HTTP Proxy in Ruby]
+
+* link:/install/usage/#_using_metanorma_behind_proxy_servers[Using Metanorma behind proxy servers]
