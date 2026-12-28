@@ -1,0 +1,458 @@
+---
+layout: post
+title: "Metanorma CLI 1.9.6–1.11.5: collections, Presentation XML and East Asian typography"
+date: 2026-12-28
+categories: news release
+
+authors:
+  - name: Ronald Tse
+    email: ronald.tse@ribose.com
+    social_links:
+    - https://github.com/ronaldtse
+
+excerpt: >-
+  Twenty-one Metanorma CLI releases between April 2024 and January 2025
+  were announced one version at a time. Read together they are three
+  pieces of work: document collections became a publication of their own,
+  rendering decisions moved into Presentation XML, and Japanese, Chinese
+  and Korean text became typeset rather than merely accepted.
+redirect_from:
+  - /blog/2024-04-12-metanorma-cli-1.9.6-release/
+  - /blog/2024-04-22-metanorma-cli-1.9.7-release/
+  - /blog/2024-05-07-metanorma-cli-1.9.8-release/
+  - /blog/2024-06-04-metanorma-cli-1.10.0-release/
+  - /blog/2024-06-18-metanorma-cli-1.10.1-release/
+  - /blog/2024-07-09-metanorma-cli-1.10.2-release/
+  - /blog/2024-07-22-metanorma-cli-1.10.3-release/
+  - /blog/2024-08-07-metanorma-cli-1.10.4-5-release/
+  - /blog/2024-08-20-metanorma-cli-1.10.6-release/
+  - /blog/2024-09-02-metanorma-cli-1.10.7-release/
+  - /blog/2024-09-16-metanorma-cli-1.10.8-release/
+  - /blog/2024-09-30-metanorma-cli-1.10.9-release/
+  - /blog/2024-10-15-metanorma-cli-1.10.10-release/
+  - /blog/2024-10-28-metanorma-cli-1.10.11-release/
+  - /blog/2024-11-12-metanorma-cli-1.11.0-release/
+  - /blog/2024-11-17-metanorma-cli-1.11.1-release/
+  - /blog/2024-12-12-metanorma-cli-1.11.2-release/
+  - /blog/2024-12-25-metanorma-cli-1.11.3-release/
+  - /blog/2025-01-09-metanorma-cli-1.11.4-release/
+  - /blog/2025-01-28-metanorma-cli-1.11.5-release/
+---
+
+Metanorma CLI shipped twenty-one versions between 1.9.6, announced on
+2024-04-12, and 1.11.5, announced on 2025-01-28, on the biweekly cadence the
+announcements themselves describe. Taken one at a time, each version read as
+a list of fixes. Taken together they are three long pieces of work that
+landed inside ten months, and those three threads are what this post
+follows.
+
+The first is document collections: a family of related documents compiled as
+one publication, with its own cover page, its own index page and
+cross-references that resolve between members. The second is Presentation
+XML, the layer where the toolchain decides how a document is rendered, which
+in 1.11.0 became the single place those decisions are made instead of a step
+each output format reinvented. The third is East Asian typography: Japanese,
+Chinese and Korean text stopped being content the toolchain merely accepted
+and became content it typesets — line breaks, punctuation width, numbering
+and quotation all handled by the toolchain rather than left to an author's
+discipline.
+
+The per-version detail stays where it belongs: the
+https://github.com/metanorma/metanorma-cli/releases[release list] carries
+each version's own notes, and the
+https://github.com/metanorma/metanorma-cli/compare/v1.9.6...v1.11.5[compare
+view from v1.9.6 to v1.11.5] shows the code delta of the whole span. What
+follows is what the train changed, with the version that changed it; the
+closing table lists every version in the train with its date, its headline
+change and a link to its release.
+
+== Document collections became a publication
+
+A collection in Metanorma is a set of documents compiled together and
+presented as one publication. At the start of this train that idea was
+already usable but incomplete; by the end of it, the pieces a standards body
+needs in order to publish a family of documents were all there.
+
+The 1.9.6 announcement reported substantial progress on generating whole
+collections in Word, and fixed the parts that made a compiled collection feel
+broken: hyperlinks between member documents now work, the HTML index page of
+a single-document collection renders correctly, and document identifiers in a
+collection are detected from each document's own metadata.
+
+1.9.7 gave a collection its own identity. A document can carry a different
+cover page when it appears inside a collection than when it stands alone,
+manifests may interleave individual documents with groupings of documents
+instead of forcing every subtree to the same depth, and manifests may point
+at external URLs so that a link can be redirected rather than hardcoded.
+1.9.8 then made the manifest itself more capable: a simpler structure, files
+processed from outside the working directory, nested manifests for
+hierarchical document sets, external script hooks for file identifiers,
+locations and manifest preprocessing, and processing of a manifest as a
+class through an external object mapper.
+
+The 1.10 line spent itself on the two things that decide whether a large
+collection is usable: section splitting and cost. Section-split documents —
+where each clause becomes its own HTML page — stopped needing temporary
+files (1.10.1), had their Semantic XML recompiled so file links stay correct
+(1.10.1), and had the Semantic XML of every clause other than the current
+one removed from Presentation XML during processing, which is what kept
+memory flat on large documents (1.10.10). The `recompile-xml` directive made
+recompiling a collection's XML optional (1.10.10), link processing between
+documents was optimized (1.10.10), and a `flavor` directive with validation
+let a manifest state which flavor it is compiled with (1.10.10). A
+collection consisting of a single section-split document gained an
+`index.html` (1.10.11), and title sanitization in sectionsplit mode plus
+reliable moving of attachments to the destination folder closed two long
+tails (1.10.9).
+
+Underneath, the object mapper the manifest depended on changed twice in the
+same train, and both steps are visible in the announcements: 1.9.8 processed
+collection manifests through Shale and temporarily removed namespace
+handling from Collection XML until the mapper supported namespaces; by
+1.11.0 collection configuration was processed through Lutaml-Model instead,
+with the collection's bibliographic data exposed to the Liquid template that
+renders its cover page.
+
+The last mile was reference correctness. 1.11.2 safeguarded lookups of
+documents by `eref/@citeas` against the difference between non-breaking and
+regular spaces in document identifiers — the kind of defect that breaks one
+link in a large collection and no other. 1.11.3 selected, for a citation in a
+multilingual collection, the URL that matches the document language, and
+processed the citation content of references that collection postprocessing
+had already converted into URLs.
+
+== Rendering decisions moved into Presentation XML
+
+Presentation XML is the stage of a Metanorma compilation that decides how a
+document looks: what a caption contains, where autonumbering appears, what a
+cross-reference label says. Before this train, the 1.11.0 announcement says,
+each output format — PDF, DOC, HTML — implemented those decisions
+independently, and the point of moving them into Presentation XML was
+consistent rendering across formats.
+
+1.11.0 named the problem and started the work: rendering decisions move into
+Presentation XML, elements carry richer semantic annotation, styling and
+presentation are centralized, and format-specific modification no longer
+needs XSLT preprocessing. Captions, their components and their delimiters
+were annotated, as were figure and table footnotes and document identifiers,
+and the Semantic XML of floating-title elements was preserved alongside their
+Presentation XML rendering as paragraphs. The same release allowed multiple
+terms and definitions clauses in all Metanorma documents, which is what a
+multidisciplinary standard needs when each domain brings its own vocabulary.
+
+1.11.2 completed the annotation pass: every instance of autonumbering,
+including in captions and cross-references, is semantically annotated; every
+component of a caption and of a cross-reference is tagged; cross-reference
+labels are inserted for all blocks and clauses including container
+instances. That is also the release in which the XSLT preprocessing run on
+Presentation XML was removed entirely, so the rendering pipeline lost a
+whole stage. 1.11.5 refactored Presentation XML again, this time to preserve
+the Semantic XML of terms, so terminology keeps its structure instead of
+being flattened into presentation.
+
+Two supporting pieces matter for anyone building on the format. 1.10.8
+documented the Semantic and Presentation XML grammar comprehensively, which
+is what makes the annotation work usable by tools outside the toolchain. And
+1.11.2 added a check that no Metanorma gems are missing from the prescribed
+flavour stack, so an incomplete installation fails early instead of
+producing a document that renders differently from everyone else's.
+
+== East Asian typography became the toolchain's job
+
+The theme that, after collections, runs longest through the announcements is
+what happened to Chinese, Japanese and Korean text.
+
+1.9.6 removed validation of the language script used in a document, which is
+a small change with a large effect: Chinese documents stopped producing
+warnings about their own script. 1.10.3 is where the typographic work
+became serious. Japanese titles are no longer delimited with italics or
+quotation marks by default, "available from" is localized in the ISO flavor
+and the flavors that inherit from it, line breaks inside Japanese text are
+handled, and smart quotes behave when quoted Latin text sits next to
+Japanese characters. The same release handled line breaks in CJK paragraph
+text so that no spurious space is inserted where a line ends, added
+internationalization of document stage terminology, and shipped experimental
+rendering of bilingual text as multiple columns.
+
+That work immediately produced the train's most instructive failure. The
+carriage-return handling introduced in 1.10.3 broke sourcecode embedded
+inside examples; 1.10.4 carried the first fix and 1.10.5, a hotfix released
+the next day and announced together with it, finished the job. The pair also
+improved detection of the cases that had been missed: CJK text followed by
+blank or non-text content on the next line, multiline blocks whose final line
+does not end in a carriage return, and mixed-script paragraphs.
+
+From there the work went wider. Punctuation localization, previously Chinese
+only, was extended to Japanese and Korean and made context-sensitive, so a
+CJK punctuation mark adjacent to Roman text is not converted to its
+fullwidth form (1.10.11). Japanese numbering became an option for
+autonumbering, the separator between numbering levels became configurable,
+Japanese numbering reached dates and editions, and a number-only field for
+the document edition joined the textual label in metadata (1.10.11). Tabs in
+Japanese and Korean are rendered as U+3000 ideographic spaces, references to
+unnumbered preface clauses such as "Introduction" are internationalized, and
+Kanji rather than katakana is used for "and" in Japanese (1.11.0). 1.11.2
+stripped the spaces around commas that punctuation localization had been
+inserting, and gave French its own note delimiter handling (`Note : …`),
+which is the same class of fix applied to a different language.
+
+The Japanese standards families got their own treatment throughout. Plateau
+support arrived under JIS in 1.9.6 and became a separate gem for MLIT-Plateau
+documents in 1.9.7; 1.10.4 and 1.10.5 aligned it with MLIT conventions
+(reference ordering, revision history at the front, the PLATEAU document
+identifier type, commentaries at the end, Modspec as the default
+requirements model); 1.10.6 loaded the Plateau flavor by default. JIS gained
+its own reference rendering instead of inheriting ISO conventions (1.10.7),
+its own reference sorting order with list and clause numbering aligned to
+ISO (1.10.6), and Arabic instead of Japanese numbers for regnal years in
+Plateau documents (1.11.3).
+
+== Numbers, formulas and units
+
+A standards document is judged on its numbers, and this train rebuilt how
+they are formatted. 1.9.6 made the formatting of numbers entered as STEM
+expressions uniform through a much more efficient implementation and applied
+the ISO House style to them. 1.10.1 brought in the Plurimath
+number formatter with support for scientific notation, 1.10.2 added the
+`number:[]` macro for fine-grained control, and 1.10.9 added the
+`large_notation` and `number_sign` options plus better spacing after inline
+MathML and better superscript and subscript sizing in HTML.
+
+Two of those changes are behaviour changes an author must know. From 1.10.8,
+numbers inside formulas are no longer formatted automatically: the author's
+intended representation is preserved unless formatting is asked for. And
+1.10.10 restored UnitsML markup support, so units are semantically
+identified rather than merely spelled. On the math side, 1.11.3 made the
+toolchain prefer AsciiMath that is already present in an expression and
+fixed the conversion of MathML to AsciiMath when it is not.
+
+== Requirements carry their own identity
+
+Requirements written under Modspec became referenceable without author
+effort: when no anchor is specified, one is generated from the requirement
+identifier (1.9.8, restated for the 1.10 line in 1.10.0). 1.10.6 let
+requirements be allocated to classes — custom labels instead of the stock
+"Requirement", "Recommendation" and "Permission", separate numbering
+sequences per class, distinct formatting — which is what a standard with
+security requirements, performance requirements and conformance criteria in
+one document needs. The requirements model was fully internationalized for
+Japanese in the 1.10.4 and 1.10.5 announcements, with further Japanese
+requirements support in 1.10.6. 1.11.4 fixed a subtle one: cross-references
+inside Modspec that do not point at Modspec requirements are now deferred for
+resolution, which preserves the correct labelling of table cross-references
+in ISO documents.
+
+== What authors notice day to day
+
+Three changes account for most of what a user felt without reading a release
+list.
+
+The first is navigation. Clause headings in HTML output gained hover-over
+highlighting and hyperlinks (1.9.8, restated in 1.10.0), so a reader can see
+what is linkable and copy a precise link; OGC requirement headings gained the
+same (1.9.8). The HTML table of contents sidebar was refined to highlight the
+current section (1.10.2), lists, captions and notes became unified content
+divisions in HTML and DOC output (1.10.2), long code and technical detail
+became collapsible snippets in HTML (1.10.6), and OGC figures and sourcecode
+became collapsible too (1.10.8).
+
+The second is attachments. A document can ship supplementary files with
+hyperlinks generated in the output — announced in 1.9.8 and again in 1.10.0.
+The 1.10 line then made the feature dependable: attachment folders were named
+correctly for output rendering (1.10.2), attachments stopped being distorted
+by text substitution of their Base64 encoding, the 10 MB size limit was
+removed, and a document compiled from outside the working directory kept its
+attachments (all 1.10.4 and 1.10.5). Line breaks entered the XML encoding of
+attachments to cut memory use (1.10.6), attachment URLs took priority over
+citation URLs when both exist (1.10.7), and unembedded attachments are
+supported (1.10.7).
+
+The third is the error log. Relaton's messages about fetching bibliographic
+data are captured into the document error log (1.10.3), the log can be
+filtered by severity or category (1.10.9), the CLI raises an error flag on
+exit when illegal options are supplied (1.9.8, 1.10.0), empty tables in
+markup abort processing instead of producing a broken document (1.10.2), and
+duplicate terms are reported (1.10.6).
+
+Configuration grew up in the same window. YAML file paths resolve relative to
+the configuration file that names them, the Fontist fonts manifest and the
+PDF stylesheet can be set in the configuration file (all 1.10.6), output
+formats can be overridden per document (1.10.7), the `:customize:` path
+resolves relative to the document (1.10.7), and the relative path of
+`:i18nyaml:` is resolved correctly (1.11.5). Boilerplate for terms and
+normative references in internationalization configuration is marked up as
+AsciiDoc rather than XML (1.10.7), inferred anchors are no longer inserted
+into boilerplate, custom content can be appended to built-in boilerplate for
+any flavor, and cover image processing moved from individual flavors into
+Metanorma itself (all 1.10.11). The `mn-` prefix on document attributes
+became optional, with `mn-flavor` accepted alongside `mn-document-class`
+(1.10.11).
+
+== Bibliography and citations
+
+Bibliographic work ran through the whole train because citations are where
+standards documents are most fragile. `pubid-nist` was integrated for uniform
+rendering of NIST identifiers (1.9.7, and again for NIST metadata in
+1.10.10). 1.10.3 displayed URIs for "misc" references, suppressed the
+"NO ID" placeholder for references with no document identifier, removed
+ordinal identifiers from Normative References, and fixed the presentation of
+nested bibliographic entries. 1.10.6 removed duplicate bibliographic items
+inserted independently by bibliographic modules and optimized bibliography
+sorting; 1.10.11 cached the Liquid templates used in bibliographic
+rendering, which is what made reference-heavy documents compile faster.
+1.11.3 absorbed Relaton 1.20's changed representation of bibliographic data,
+including the `span:[]` annotation of extents, removed series information
+from citations of standards, and stopped inserting document identifiers at
+the start of a citation when `suppress_identifier` is in force. 1.11.5
+excluded bibliographic items nested inside other bibliographic items from
+numbering and stopped adding empty dates to bibliographic tags.
+
+== Behaviour changes to check before upgrading
+
+Anyone moving a project from the 1.9 line to 1.11 should re-check these,
+because each of them changed what a previously working document does:
+
+* Numbers inside formulas are no longer formatted automatically (1.10.8).
+* The Fontist compile option was renamed from `no_install_fonts` to
+  `install_fonts` (1.10.2).
+* The `mn-` prefix on document attributes is optional, and `mn-flavor` is
+  accepted as an alternative to `mn-document-class` (1.10.11).
+* Namespace handling was temporarily removed from Collection XML (1.9.8);
+  collection configuration moved to Lutaml-Model in 1.11.0.
+* `metanorma-un` was removed from the flavour stack, as it is being
+  deprecated (1.11.2).
+* Validation of the language script in a document no longer runs (1.9.6).
+* ISO documents are now checked that figures, tables, formulae and annexes
+  are cross-referenced at least once (1.10.8).
+* Word output allows empty coverpages, and no longer inserts a table of
+  contents heading when no table of contents is supplied (1.9.7).
+* The XSLT preprocessing pass on Presentation XML is gone (1.11.2), and
+  Nokogiri was locked to 1.16.8 to avoid a memory corruption bug in 1.17.0
+  (1.11.0, 1.11.2).
+
+== Rough edges, stated plainly
+
+The train was not smooth, and the announcements say so. The 1.10.3
+carriage-return change broke sourcecode inside examples and took two
+releases, the second of them a hotfix, to put right. The 1.11.3
+announcement carried a technical alert: the Docker deployment of that
+version failed to parse some formulas, reporting a failure of type `omml`,
+while the Chocolatey, Snap and Brew distributions of the same version were
+available in the meantime. The 1.10.4 and 1.10.5 announcement carried one
+too: the TeXGyreChorus font was unavailable, which affected the processing of
+BIPM documents. Reading the announcements as a series is also how the redundancy
+of the per-version form shows — hover-over clause highlighting, document
+attachments and the error flag each appear in both the 1.9.8 and 1.10.0
+announcements.
+
+== Versions in this train
+
+Each version links to its own release. Dates are the announcement dates.
+
+[cols="1,1,3",options="header"]
+|===
+| Version | Announced | What it changed
+
+| https://github.com/metanorma/metanorma-cli/releases/tag/v1.9.6[1.9.6]
+| 2024-04-12
+| Collections in Word, UnitsML and formula rendering in Word, ISO annex
+subclause references, uniform formatting of STEM numbers
+
+| https://github.com/metanorma/metanorma-cli/releases/tag/v1.9.7[1.9.7]
+| 2024-04-22
+| Unnumbered clauses, collection-specific cover pages, interleaved and
+externally linked manifests, pubid-nist integration
+
+| https://github.com/metanorma/metanorma-cli/releases/tag/v1.9.8[1.9.8]
+| 2024-05-07
+| Clause-heading links in HTML, document attachments, manifest script hooks
+and nesting, automatic anchors for requirements
+
+| https://github.com/metanorma/metanorma-cli/releases/tag/v1.10.0[1.10.0]
+| 2024-06-04
+| Attachments and HTML navigation restated for the 1.10 line, error flag on
+illegal options
+
+| https://github.com/metanorma/metanorma-cli/releases/tag/v1.10.1[1.10.1]
+| 2024-06-18
+| Plurimath number formatter, section-split collections without temporary
+files, distinct labels for level 4-6 clauses
+
+| https://github.com/metanorma/metanorma-cli/releases/tag/v1.10.2[1.10.2]
+| 2024-07-09
+| HTML table of contents sidebar, the number formatting macro, abort on empty
+tables, IEEE and IHO refinements
+
+| https://github.com/metanorma/metanorma-cli/releases/tag/v1.10.3[1.10.3]
+| 2024-07-22
+| Japanese and CJK typography, bilingual columns, Relaton errors in the
+document log, Data URI size cap for images
+
+| https://github.com/metanorma/metanorma-cli/releases/tag/v1.10.4[1.10.4]
+| 2024-08-07
+| CJK line-break handling in code examples, attachments beyond 10 MB and
+outside the working directory
+
+| https://github.com/metanorma/metanorma-cli/releases/tag/v1.10.5[1.10.5]
+| 2024-08-07
+| Hotfix completing the 1.10.4 line-break fix, announced with 1.10.4
+
+| https://github.com/metanorma/metanorma-cli/releases/tag/v1.10.6[1.10.6]
+| 2024-08-20
+| Requirement classes, unnumbered annexes, collapsible snippets, duplicate
+bibliography removal, configuration file options
+
+| https://github.com/metanorma/metanorma-cli/releases/tag/v1.10.7[1.10.7]
+| 2024-09-02
+| Boilerplate marked up as AsciiDoc, unembedded attachments, output format
+override, JIS reference rendering
+
+| https://github.com/metanorma/metanorma-cli/releases/tag/v1.10.8[1.10.8]
+| 2024-09-16
+| Semantic and Presentation XML grammar documented, numbers in formulas no
+longer formatted by default, ISO cross-reference validation
+
+| https://github.com/metanorma/metanorma-cli/releases/tag/v1.10.9[1.10.9]
+| 2024-09-30
+| large_notation and number_sign options, filtered error log, collections
+schema update, IHO enhancements
+
+| https://github.com/metanorma/metanorma-cli/releases/tag/v1.10.10[1.10.10]
+| 2024-10-15
+| UnitsML markup restored, recompile-xml and flavor directives, sectionsplit
+memory optimization, titlecase module names
+
+| https://github.com/metanorma/metanorma-cli/releases/tag/v1.10.11[1.10.11]
+| 2024-10-28
+| Optional mn- attribute prefix, Japanese numbering, context-sensitive CJK
+punctuation localization, cached bibliography templates
+
+| https://github.com/metanorma/metanorma-cli/releases/tag/v1.11.0[1.11.0]
+| 2024-11-12
+| Presentation XML initiative begins, multiple terms and definitions
+clauses, Lutaml-Model for collection configuration
+
+| https://github.com/metanorma/metanorma-cli/releases/tag/v1.11.1[1.11.1]
+| 2024-11-17
+| Hotfix: version reporting excludes deprecated flavors
+
+| https://github.com/metanorma/metanorma-cli/releases/tag/v1.11.2[1.11.2]
+| 2024-12-12
+| Semantic annotation of autonumbering, captions and cross-references, XSLT
+preprocessing removed, flavour stack verification
+
+| https://github.com/metanorma/metanorma-cli/releases/tag/v1.11.3[1.11.3]
+| 2024-12-25
+| Relaton 1.20 bibliography encoding, AsciiMath preference, index range
+fixes, language-matched citation URLs
+
+| https://github.com/metanorma/metanorma-cli/releases/tag/v1.11.4[1.11.4]
+| 2025-01-09
+| Deferred Modspec cross-reference resolution, the iso-cen-parallel attribute
+for parallel publication with CEN, JIS participant clauses
+
+| https://github.com/metanorma/metanorma-cli/releases/tag/v1.11.5[1.11.5]
+| 2025-01-28
+| Semantic XML of terms preserved in Presentation XML, nested bibliography
+excluded from numbering, i18nyaml path fix
+|===
