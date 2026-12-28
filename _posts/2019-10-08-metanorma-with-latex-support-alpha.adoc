@@ -63,6 +63,24 @@ image::/assets/blog/2019-10-08-tex2mn_screencast.gif[Generating a Metanorma docu
 
 NOTE: See the full screencast at https://youtu.be/p12BwLK3mw4[YouTube]!
 
+== What is in the tex2mn repository
+
+The repository carries three files that do the work. `Metanorma.cls` is the
+LaTeX document class that implements the Metanorma LaTeX flavour: it is what
+lets a Metanorma LaTeX document be compiled directly to PDF. `Metanorma.cls.ltxml`
+and `Metanorma.xsl` are the translation: the first teaches LaTeXML to read the
+class, the second is the XSLT stylesheet that turns the LaTeXML output into
+Metanorma AsciiDoc. The README describes the whole project as those two halves:
+a LaTeX document class for writing Metanorma documents, and an XSLT stylesheet
+for converting them from LaTeX to AsciiDoc.
+
+The README also sets the prerequisites: a TeX distribution and a recent LaTeXML.
+The project depends on a LaTeXML feature described in LaTeXML issue 1153 and
+implemented in commit `9a0e7dc5`, scheduled for release in LaTeXML 0.85 -- which
+is why the install command above pins that commit rather than taking whatever
+version the package manager offers. And it warns, as this announcement does,
+that the class is minimal and its syntax is still experimental.
+
 
 == Usage of LaTeX Metanorma
 

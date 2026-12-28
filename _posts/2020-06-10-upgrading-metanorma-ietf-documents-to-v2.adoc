@@ -30,6 +30,21 @@ what exactly has changed for the author:
   `xml2rfc` is them used to convert the RFC XML file to TXT, HTML, etc.
 . The bibliographic mechanism has entirely changed.
 
+== Why the move to RFC XML v3
+
+RFC XML v3 is the vocabulary of
+https://tools.ietf.org/html/rfc7991[RFC 7991], "`The XML2RFC v3 Vocabulary`",
+which replaces the v2 vocabulary of RFC 7749 and earlier. The IETF has adopted
+RFC XML v3, and `xml2rfc` produces v3 documents, so a Metanorma document that
+is submitted as an Internet-Draft has to arrive in v3 form.
+
+The change is not just a different set of element names: v3 models the
+document differently. That is why the attributes an author writes have changed
+too, and why the migration below is mostly a matter of vocabulary. The
+AsciiRFC v3 attribute vocabulary was introduced in metanorma-ietf v2.0.0, and
+the v3 reference page is the one to read for a document being written today;
+the v2 page is kept for the older vocabulary that a migration is moving away
+from.
 
 == Changes needed
 
@@ -38,6 +53,43 @@ what exactly has changed for the author:
 3. The `:status:`, `:intended-series` values are very picky in `xml2rfc` (`xml2rfc` will balk at the values `full-standard` and `standard`, `info` works)
 4. The references sections have changed -- the mechanism to do RFC references is via auto-fetch and manual entry.
 
+== The document attributes that changed
+
+The v3 attribute set is documented separately from the old v2 set: see the
+link:/flavors/ietf/ref/document-attributes/[AsciiRFC v3 document attributes]
+reference (the old vocabulary remains described in the
+link:/flavors/ietf/ref/document-attributes-v2/[AsciiRFC v2 document attributes]
+page). The differences that most often trip up a migration are these.
+
+`:status:`:: Sets the current status of the document; `:docstage:` is a synonym.
+In v3 the accepted values are `standard`, `informational`, `experimental`,
+`bcp`, `fyi` and `full-standard`. The v2 vocabulary was different -- for
+example v2 used `info`, and Metanorma-IETF now translates between the two
+vocabularies (`info` in v2 corresponds to `informational` in v3).
+
+`:intended-series:`:: Mandatory in v3. It gives the intended series of the
+document for an Internet-Draft (or the current status for an RFC). The accepted
+values include `standard`, `informational`, `experimental`, `bcp`, `fyi`,
+`full-standard` and `historic`, and the series values that carry a number take
+it as part of the value: `bcp nnnn`, `fyi nnnn`, `full-standard nnnn` (RFC
+only, where `nnnn` is the document number).
+
+`:submission-type:`:: The document's stream: `IETF` (the default), `independent`,
+`IAB`, `IRTF` or `editorial`.
+
+`:ipr:`:: Mandatory. The IP status of the document, as defined in RFC 7991;
+it defaults to `trust200902`.
+
+`:obsoletes:` and `:updates:`:: Optional, comma-separated lists of the
+documents this one obsoletes or updates. For IETF documents the identifiers
+are given in Relaton form and delimited by comma plus space, for example
+`RFC 7991` or `IETF(draft-ietf-acvp-subsha)`.
+
+These are only the attributes that most directly changed; the full v3
+reference covers the document header, the author attributes and the rest.
+Two further attributes are worth checking in a migration: `:doctype:`
+distinguishes an Internet-Draft (`internet-draft`, the default) from an RFC
+(`rfc`), and `:ipr:` is mandatory, defaulting to `trust200902`.
 
 == Migrating the bibliography
 
@@ -148,6 +200,17 @@ date.type:: published
 date.value:: 1975
 ----
 
+
+== Checking a migrated document
+
+A migrated document should be compiled and the resulting RFC XML checked
+before it is submitted. The most common mistakes after a migration are a
+leftover v2 spelling (`submissionType` with a capital T), a `:status:` value
+from the old list (for example `info`), and an `:intended-series:` that is
+missing a series number where one is required. Metanorma validates the generated
+document against the IETF flavour's document model, and the RFC XML output has
+to conform to the vocabulary `xml2rfc` reads -- so these mistakes surface while
+the document is being built rather than after submission.
 
 == Conclusion
 

@@ -80,6 +80,76 @@ https://raw.githubusercontent.com/metanorma/homebrew-metanorma/master/metanorma.
 
 Happy brewing!
 
+== What the tap contains
+
+Homebrew installs from a _tap_: a Git repository of formulas. The Metanorma
+tap, https://github.com/metanorma/homebrew-metanorma[metanorma/homebrew-metanorma],
+is the one that carries the Metanorma formulas, and tapping it is what tells
+Homebrew where to find `metanorma`.
+
+The formula installs pre-compiled binaries published from the
+https://github.com/metanorma/packed-metanorma[packed-metanorma] repository --
+which is why it needs no compilation and a minimal set of dependencies. A second
+formula, `metanorma-dev`, builds Metanorma from the metanorma-cli source instead;
+it suits developers who need features that are not in the binary distribution,
+and it needs a Ruby development environment and build tools. The tap also
+carries a cask that installs the signed and notarized macOS installer package
+for Apple silicon.
+
+The two ways of installing metanorma - tapping first and then installing, or
+naming the tap in the install command itself - are equivalent; the
+https://github.com/metanorma/homebrew-metanorma[README of the tap] shows both:
+
+[source,console]
+----
+brew install metanorma/metanorma/metanorma
+----
+
+The path-qualified form is the tap and the install in one action: Homebrew reads
+`metanorma/metanorma/metanorma` as the user `metanorma`, the repository
+`metanorma`, and the formula of that name, and taps that repository before
+installing from it.
+
+== Formulas, taps and casks
+
+Three Homebrew words are worth knowing when reading the commands above. A
+_formula_ is the recipe that tells Homebrew how to install a package: where to
+fetch it from, how to verify it, and what to link into the Homebrew prefix. A
+_tap_ is a Git repository of formulas that Homebrew can add as an extra source;
+the Metanorma tap is the one named in the `brew tap` command. A _cask_ is a
+different kind of recipe for macOS: it installs a `.pkg` installer or an
+application bundle rather than a formula's binaries.
+
+The Metanorma tap carries all three kinds of entry. The `metanorma` formula
+installs the pre-compiled binary distribution, which is released every two
+weeks; the `metanorma-dev` formula builds from source; and the cask installs the
+signed and notarized macOS installer package. The cask is for Apple silicon: it
+stages the tebako toolchain under `/opt/metanorma` and seeds the Metanorma
+payload at install time, so no Ruby, no Java and no compilation are needed on
+the host. Removing the cask removes `/opt/metanorma` and the
+`/etc/paths.d/metanorma` entry, and leaves the per-user `~/.tebako` store in
+place, because that store is shared with other tebako-managed tools.
+
+== A developer installation
+
+Homebrew installs the toolchain, but Metanorma can also be run as a gem from a
+Ruby environment you maintain yourself, which is what the installation guide
+calls a developer installation. The macOS steps are to install the Xcode
+command line tools, the build dependencies, and a Ruby managed by
+https://github.com/rbenv/rbenv[rbenv], and then to install the gems into that
+Ruby. The install guide gives the exact commands, and warns about one macOS
+peculiarity: very large documents can trigger a "`Too many open files`" error,
+and setting `ulimit -n 1024` in the shell is recommended to avoid it.
+
+The
+link:/install/macos/[Getting started with Metanorma on macOS]
+guide covers both the Homebrew installation and the developer installation in
+full.
+
+The developer installation is the path for someone who wants to work on the
+Metanorma toolchain itself, or to run an unreleased version of a gem. For
+ordinary document authoring, the binary distribution installed by the formula is
+the recommended route: it needs no Ruby and no compilation on the machine.
 
 == More information
 

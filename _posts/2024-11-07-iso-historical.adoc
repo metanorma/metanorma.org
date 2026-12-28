@@ -18,8 +18,8 @@ excerpt: >-
 
 Metanorma is mostly used to prepare new standards for publication, but it is also starting
 to be used to format and generate older versions of standards as well, particularly as
-those standards are integrated with data. In particular we have been working on the 
-link:https://www.iso.org/standard/7472.html[ISO-2533] standard (the 
+those standards are integrated with data. In particular we have been working on the
+link:https://www.iso.org/standard/7472.html[ISO-2533] standard (the
 https://en.wikipedia.org/wiki/International_Standard_Atmosphere[International Standard Atmosphere],
 a data-intensive standard  published in 1975, with addenda in 1985 and 1997, and with a
 new version currently in preparation. This work has required us to regenerate the standards
@@ -38,15 +38,30 @@ of document layout for ISO standards over the years:
 `1972`::: Document layout used from 1972 to 1987.
 `1951`::: Document layout used from 1951 to 1971. The first available published ISO layout.
 
+The converter also knows a `1979` scheme. It is accepted by the metanorma-iso converter
+but is not documented on the source attribute page, which is why it does not appear in
+the list above.
+
+== Selecting the document scheme
+
 Metanorma is configured to select the appropriate layout to render a given document in. This is done in
 two ways:
 
-* By default, if the `:copyright_year:` document attribute is specified for a document, that year
+* By default, if the `:copyright-year:` document attribute is specified for a document, that year
 is compared to the ranges given above, and the corresponding document layout is applied for the document.
 (Dates are assumed to apply from January 1 of each year, except for the `2012` format, which applies from
 `2012-07-01`.)
 * If the user specifies one of the given years as the `:document-scheme:` document attribute, that
-year's layout is applied to the document, overriding any layout chosen through the `:copyright_year:`.
+year's layout is applied to the document, overriding any layout chosen through the `:copyright-year:`.
+
+The inference runs in a single pass: the scheme list is walked in chronological order and
+the newest scheme that starts no later than the value of `:copyright-year:` is chosen. A
+copyright year of 2016 therefore lands on the 2013 scheme, which is why the first cover page
+below is described as inferred rather than requested. If neither attribute is present, the
+current 2024 scheme is used. The `:document-scheme:` attribute is the escape hatch for the
+case where the date implied by the document does not match the layout the document was
+actually published in: giving the year explicitly overrides the inferred value with no
+further configuration.
 
 At this time, the document layout is only applied to PDF output: HTML and Word output use the latest
 output, no matter what the document scheme.
@@ -60,27 +75,44 @@ image::/assets/blog/2024-11-07b.png[]
 .The "Rice document" PDF cover page, as it appears in the 1951 document scheme
 image::/assets/blog/2024-11-07c.png[]
 
+== What changes between schemes
+
 The differences between schemes are mostly a matter of visual presentation, but before 2013, ISO documents
 allowed Scope, Normative References and Terms and Definitions to be subclauses of an initial General
 clause, rather than requiring them to be separate clauses at the start of the document body.
+
+The three cover pages above are one source document rendered in three schemes: the 2013
+scheme (inferred from a copyright year of 2016), the 2024 scheme, and the 1951 scheme. The
+body text is the same in all three; what changes is the cover page furniture and, in the
+older schemes, the way the front matter may be nested.
 
 Document attributes are mostly the same across the document schemas, with the following exceptions:
 
 * In `2024`, the attribute `:semantic-metadata-feedback-link:`, which specifies a URL for readers to provide
 feedback for a specific document, is used to generate a QR code on the cover page of the document PDF.
-* From 1994, ISO has used the 
-https://en.wikipedia.org/wiki/International_Classification_for_Standards[International Categorization for Standards] 
-number to classify documents, and the ICS number appears on document cover pages; 
+* From 1994, ISO has used the
+https://en.wikipedia.org/wiki/International_Classification_for_Standards[International Categorization for Standards]
+number to classify documents, and the ICS number appears on document cover pages;
 it is specified as comma-delimited values of the `:library-ics:` document attribute  (e.g. `:library-ics: 43.040.20,35.220.20-10`.
-Prior to 1994, ISO instead used the 
+Prior to 1994, ISO instead used the
 https://en.wikipedia.org/wiki/Universal_Decimal_Classification[Universal Decimal Classification (UDC)],
 and this is supported through the generic `:classification:` document attribute; values are comma-delimited,
 and each UDC value must be prefixed with `UDC:` (e.g. `:classification: UDC:663.971/.976:620.1:551.511.12, UDC:535.643.2`).
 
+The two classification attributes reflect two different eras of ISO publishing practice rather
+than two different ways of recording the same thing: a document published before 1994 is
+classified by UDC and carries `:classification:`, and a document published after it is
+classified by ICS and carries `:library-ics:`. Both attributes accept comma-delimited
+values, so a document with several classification numbers needs no special syntax.
+The attribute reference records `:document-scheme:` as introduced in metanorma-iso v2.7.1,
+and the generic `:classification:` attribute as introduced in v2.7.2.
+
+== Addenda and other legacy document types
+
 In addition, our support for legacy format of ISO means we now support not only Amendments and Technical Corrigenda
 of documents (`:doctype: amendment`, `:doctype: technical-corrigendum`), but also Addenda (`:doctype: addendum`),
 which were published by ISO under the 2000s. Addenda are marked up in the same way as Amendments and Technical Corrigenda:
-they are updates of documents (whose identifier is given under `:updates:`), and they have distinct titles, 
+they are updates of documents (whose identifier is given under `:updates:`), and they have distinct titles,
 indicated through `:title-addendum-{en,fr}:`. For example, the following is how ISO 2533:1975/ADD 1:1985 (Addendum 1 of ISO 2533)
 is marked up:
 
@@ -133,3 +165,12 @@ And this is how ISO 2533:1975/ADD 2:1997 is marked up:
 Addendum 2 does not give a pre-publication version identifier, but it does provide a title of the addendum
 specifically.
 
+An addendum is an update to an existing standard rather than a document in its own right:
+`:updates:` names the document being updated, `:updates-document-type:` gives that document's
+type, `:addendum-number:` is the number printed in the addendum's own identifier, and
+`:docstage:` and `:docsubstage:` record the stage code at which it was published. The
+distinct title of the addendum, when ISO gave it one, is supplied through the
+`:title-addendum-{en,fr}:` (and, for the Russian title above, `-ru`) family of attributes
+rather than through the main title attributes. Together these let a regenerated addendum
+carry the same identifier and metadata it was published with, instead of being rendered as a
+modern document with an old date.

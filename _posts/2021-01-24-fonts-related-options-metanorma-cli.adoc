@@ -141,6 +141,43 @@ As always, if you need help with the new command line options,
 feel free to file an issue at
 https://github.com/metanorma/metanorma-cli[our CLI GitHub repo]!
 
+== Font caching in Docker
+
+A Docker container is transient: fonts installed in one run disappear in the
+next. The official Metanorma Docker images (the release image
+`metanorma/metanorma` and the development image `metanorma/mn`) therefore expose
+a separate volume, `/config/fonts`, to store non-default fonts, so they need
+not be downloaded again on every run.
+
+A typical invocation mounts the local Fontist font cache
+(`${HOME}/.fontist/fonts`) on that volume:
+
+[source,sh]
+----
+docker run \
+  -v "$(pwd)":/metanorma \
+  -v "${HOME}/.fontist/fonts":/config/fonts \
+  -w /metanorma \
+  metanorma/metanorma \
+  metanorma site generate --agree-to-terms
+----
+
+Note the `--agree-to-terms` option in that command: a Docker image runs
+unattended, so the font licence acceptance has to be given as a CLI option
+rather than answered at a prompt. Note also the architecture limitation: the
+Metanorma containers are currently only published for x86-64, so on an ARM-based
+platform such as Apple Silicon you will need to add `--platform linux/amd64` to
+these commands.
+
+== What the other two options are for
+
+The three options cover three different situations. `--agree-to-terms` is for an
+unattended run in which fonts will be installed. `--no-install-fonts` skips the
+font installation step altogether -- for a build in which fonts are installed by
+some other step, such as a cached volume, or where the build machine has no
+network access. `--continue-without-fonts` is for a run where the build should
+go ahead even when a required font is missing: the document is still complied,
+but its PDF output will fall back to whatever font the renderer can find.
 
 == References
 

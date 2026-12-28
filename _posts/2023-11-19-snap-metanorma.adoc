@@ -47,6 +47,20 @@ Snaps (a "Snap package") are self-contained, sandboxed, and come with all the
 necessary dependencies, providing a consistent experience across different Linux
 distributions.
 
+Two consequences of that design matter for Metanorma. The first is that the snap
+carries what Metanorma needs rather than relying on the distribution's packing of
+Ruby, Java and the rest of the toolchain, so the same snap runs the same way on
+Ubuntu, Debian, Fedora and other snap-enabled distributions. The second is that
+snaps refresh themselves: the snap daemon checks the store and installs a new
+revision when one is published. That is convenient for users who want the latest
+release, and it is exactly the behaviour that makes it worth knowing how to go
+back to an older version when a document depends on one.
+
+The https://snapcraft.io/metanorma[Metanorma snap] is published on the Snap Store
+by the Metanorma publisher. Its store listing offers two channels, `latest/stable`
+and `latest/edge`; the channel named in the `Tracking` column of the listing
+below is the one an installed snap follows.
+
 
 == Installing Snap
 
@@ -105,6 +119,16 @@ metanorma  1.7.3    212  latest/stable  metanorma  disabled,classic
 metanorma  1.8.1    216  latest/stable  metanorma  classic
 ----
 
+The columns are worth reading closely, because they are the state the revert
+commands act on. `Version` is the Metanorma version, and `Rev` is the revision
+number snap assigned when the package was published -- in this listing, revision
+212 is Metanorma 1.7.3 and revision 216 is 1.8.1. `Tracking` is the channel the
+snap follows, `Publisher` is the account that published it, and `Notes` marks the
+revision in use. The row at the top is marked `disabled`: that is the older
+revision, which snap keeps on disk so that it can be restored, while the row
+without `disabled` is the revision that is currently active. The `classic` note
+on both rows records that the snap uses classic confinement.
+
 === Revert to a previous version
 
 .Reverting the `metanorma` snap package to a previous version
@@ -112,6 +136,10 @@ metanorma  1.8.1    216  latest/stable  metanorma  classic
 ----
 sudo snap revert metanorma
 ----
+
+A revert switches the active revision back to the previous one that snap has
+kept -- in the listing above, from revision 216 back to revision 212 -- without
+downloading anything: both revisions are already on the machine.
 
 === Revert to a specific previous version
 
@@ -121,6 +149,25 @@ sudo snap revert metanorma
 sudo snap revert metanorma --revision 212
 ----
 
+Where a machine has several older revisions, `--revision` says which one to
+restore. The revision number is the one shown in the `Rev` column, not the
+Metanorma version, which is why the two are displayed side by side when you list
+the installed versions.
+
+== Choosing a channel
+
+The `Tracking` column also identifies the channel the snap follows. The
+Metanorma snap is published on the Snap Store with two channels, `latest/stable`
+and `latest/edge`, and a normal `sudo snap install metanorma` tracks
+`latest/stable`. A channel can be named explicitly at install time when a
+different one is wanted.
+
+The channel and the revision are two different things: the channel is a pointer
+that the store moves as new versions are published, whereas the revision is a
+fixed number for a published build. Pinning a revision with
+`snap revert --revision` works off the list of revisions already installed; the
+channel is the moving target that `snap refresh` follows.
+
 == List available versions
 
 .Listing available version of the `metanorma` snap package
@@ -128,6 +175,11 @@ sudo snap revert metanorma --revision 212
 ----
 snap info metanorma
 ----
+
+`snap info` asks the store rather than the local machine. It lists the channels
+available for the package and the releases published to them, along with the
+tracking information for the installed snap, which is the place to look to see
+whether a newer version exists before deciding whether to refresh, or to revert.
 
 == Uninstall
 

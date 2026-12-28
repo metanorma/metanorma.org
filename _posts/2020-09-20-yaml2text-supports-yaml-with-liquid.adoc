@@ -31,6 +31,12 @@ This new post represents the updated Yaml2Text block that uses
 https://shopify.github.io/liquid/[Liquid syntax]. Please
 see the original blog post to refer to the old syntax (metanorma-standoc <= v1.5.3).
 
+The `yaml2text` block itself was introduced in metanorma-standoc v1.3.25, with
+the old brace expressions; Liquid expressions arrived in v1.5.3 and have been the
+supported form since. The `yaml2text` block has since been deprecated in favour
+of the link:/author/topics/automation/data-to-text[data2text] command, which
+offers enhanced functionality.
+
 When authoring technical documents, there is often a need to represent
 structured data one way or the other.
 If the data happens to be stored in one of the many machine-readable formats,
@@ -85,6 +91,10 @@ Next, we'll see how various YAML data structures can be represented:
 * <<array-of-objects,array of objects>>
 
 The `yaml2text` plugin also supports basic Liquid tags and expressions.
+
+The block can be delimited either with the open block syntax (`--`) or with a
+source block delimiter (`----` or more dashes); whatever lies between the
+delimiters is the template, and it is rendered as AsciiDoc.
 
 
 [[simple-object]]
@@ -389,13 +399,13 @@ The following block...
 --------
 [yaml2text,strings.yaml,yaml]
 ------
-{% for item in yml.items %}
+{% for item in yaml.items %}
 [source,ruby]
 ----
 \include::{{yaml.prefix}}{{forloop.index0}}.rb[]
 ----
 
-{% enfor %}
+{% endfor %}
 ------
 --------
 
@@ -454,7 +464,7 @@ Last array item of first array item is {{ar[0].nums[-1]}}.
 
 {% for item in ar %}
 
-{item.name}:: {item.desc}
+{{item.name}}:: {{item.desc}}
 
 {% for num in item.nums %}
 - {{item.name}}: index = {{forloop.index0}}, index+1 = {{forloop.index0 | plus: 1 }},

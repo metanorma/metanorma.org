@@ -42,6 +42,27 @@ This post explains how to install the "`edge`" version of LaTeXML.
 NOTE: Special thanks to https://github.com/brucemiller/[Bruce Miller] and
 https://github.com/dginev[Deyan Ginev] for their unwavering support!
 
+== What LaTeXML is, and why Metanorma needs it
+
+LaTeXML is a Perl program that converts TeX and LaTeX into XML. It is
+developed at the https://dlmf.nist.gov/LaTeXML/[National Institute of
+Standards and Technology (NIST)], and it is the tool that turns a TeX math
+formula into MathML. That is the part Metanorma uses: when a Metanorma
+document contains LaTeX math, the formula has to become MathML before it can
+go into the Metanorma XML, and LaTeXML is what performs that conversion.
+
+Because the StandardDocument model is shared by all flavours, the dependency
+is not specific to one flavour: Metanorma's processor for the
+StandardDocument model, metanorma-standoc, is what invokes LaTeXML, and the
+flavours inherit from it. A broken or missing LaTeXML therefore shows up the
+moment a document with LaTeX math is processed, whichever flavour it is.
+
+The version matters. The stable release is what most documents need; TeX
+input support needs features that were only in the pre-release line at the
+time of writing (0.8.5). The LaTeXML project also publishes
+https://dlmf.nist.gov/LaTeXML/get.html[alternative ways to install it], which
+is where the following instructions come from.
+
 
 == Installing the latest stable LaTeXML
 
@@ -157,6 +178,8 @@ Once CPAN is installed, the remaining command is to install LaTeXML via `cpanm`:
 cpanm git://github.com/brucemiller/LaTeXML.git@9a0e7dc5
 ----
 
+The commit `9a0e7dc5` is the earliest LaTeXML revision that carries the features
+Metanorma requires; it is the same pin that the tex2mn instructions use.
 
 
 == Troubleshooting
@@ -180,7 +203,38 @@ env PATH=$(brew --prefix libxml2)/bin:$PATH \
   git://github.com/brucemiller/LaTeXML.git@9a0e7dc5
 ----
 
+Another way to read the same failure: if `cpanm` stops part-way through building
+`XML::LibXML` or `XML::LibXSLT`, the build is usually being done against a
+different copy of the C library than the one Perl itself was compiled against.
+Pointing the build at the library that is installed on the system -- as the
+command above does through `PATH` -- is the fix.
+
+The install guide puts one further caveat on the package-manager routes: the
+packages offered by the various package managers listed on the LaTeXML site are
+often outdated, while LaTeXML is distributed as a Perl module. That is why the
+reliable route to a current version is `cpanm`: `cpanm --notest LaTeXML` for the
+release, or the pinned git URL above for the pre-release.
+
+
+== What changed since this post
+
+LaTeXML is no longer a required part of a Metanorma installation. The authoring
+guide records that the LaTeXML installation is now optional and deprecated:
+LaTeX math is converted to MathML by
+https://github.com/plurimath/plurimath[Plurimath] directly, and Plurimath has
+superseded the earlier https://github.com/plurimath/latexmath[latexmath] gem.
+The `latexmlmath` tool is what the older toolchain invoked; documents that use
+`latexmath:[...]` or `:stem: latexmath` no longer need a TeX distribution, a
+Perl installation, or `cpanm` at all.
+
+If you are working with an older toolchain that still calls LaTeXML, the
+instructions above remain the reference for installing it.
+
 
 == References
 
 * https://dlmf.nist.gov/LaTeXML/get.html[More options to install LaTeXML]
+
+* link:/author/topics/blocks/math/[Mathematical expressions]
+
+* link:/install/develop/[Metanorma developer installation]

@@ -28,6 +28,22 @@ As you may know you can annotate a Metanorma AsciiDoc document with comments and
 Until recently, the Metanorma-generated DOC and HTML only contained reviewer notes.
 Now reviewer notes available in the generated PDFs.
 
+The mechanism is the same in every Metanorma flavour. A reviewer note is a block
+whose attribute list names the reviewer and, optionally, the date and the anchors
+the note applies to; the note's text is wrapped in four asterisks. There are two
+shapes of note, and this post shows both of them as they appear in a generated
+PDF.
+
+* A standalone note is a comment on a point in the document: it does not quote
+the text, and it is shown at the end of the section named by its `from` anchor.
+* A ranged note is a comment on a range of text, named by a `from` anchor and a
+`to` anchor. In the PDF, the text between the anchors is highlighted and the
+comment is attached to it.
+
+Reviewer notes are annotations rather than document content: in the Metanorma XML
+they become `annotation` elements, and Metanorma renders them according to the
+document's stage, as described below.
+
 == How Metanorma publishes reviewer notes in PDF
 
 Let's take an example from https://github.com/metanorma/mn-samples-iso/blob/main/sources/international-standard/body/body-en.adoc
@@ -41,6 +57,13 @@ For further information on the Foreword, see *ISO/IEC Directives, Part 2, 2016, 
 ```
 
 It's standalone reviewer note that doesn't relate to concrete text and shows at the end of the section.
+
+The reviewer's name is the one mandatory attribute of the block; the `date` is
+optional and, when given, is written in the ISO 8601-1 `YYYY-MM-DD` form. The
+`from` and `to` anchors are optional for a standalone note and required for a
+ranged one; for a standalone note the `to` anchor may be omitted, or set to the
+same anchor as `from`. A `type` attribute can classify the note for downstream
+processing; when it is left out, the note is typed as `review`.
 
 The following example demonstrates how this reviewer note renders in a generated PDF document:
 * small orange icon with a tool-tip
@@ -61,6 +84,12 @@ Instead of _second_ should be _first_.
 ****
 ```
 
+The two anchors that delimit the range -- `[[start_review1]]` before the word and
+`[[end_review1]]` after it -- are ordinary AsciiDoc anchors, and the reviewer
+block refers to them by name through `from` and `to`. The example therefore
+highlights exactly the words `second`, and the note says what should replace
+them.
+
 The following example demonstrates how this 'in-lined' reviewer note renders in a generated PDF document:
 * small orange icon with a tool-tip
 * highlighted text
@@ -69,6 +98,26 @@ The following example demonstrates how this 'in-lined' reviewer note renders in 
 .In-lined reviewer note in a generated PDF document
 image::/assets/blog/2022-07-27_2.png[In-lined reviewer note in a generated PDF document]
 
+
+== When reviewer notes are rendered
+
+Annotations are rendered across all the general output formats -- HTML, PDF and
+Word DOC. Whether they appear at all depends on the document's stage: Metanorma
+renders annotation elements only if the document is unpublished, using
+SDO-specific criteria to determine the document status. That behaviour can be
+overridden for a specific document by setting the
+`:presentation-metadata-render-document-annotations:` document attribute to
+`true` or `false` (the attribute was added in metanorma-standoc v3.1.1). One
+consequence is that the same source can be compiled once for circulation, with
+the reviewer notes visible, and once for publication, with them omitted.
+
+Metanorma's other annotation forms behave differently. An editor's note,
+written with the `EDITOR:` prefix or the `[EDITOR]` block, is an admonition and
+is always rendered, regardless of the stage. A `TODO` is treated as a reviewer
+note: Metanorma converts the `TODO` admonition label into a reviewer note, and
+the `from`, `to`, `reviewer` and `date` attributes are all optional for it.
+Only the reviewer note supports a range; the editor's note and the to-do are
+document elements in the content flow and cannot point at a span of text.
 
 == How reviewer notes renders in the popular PDF readers
 
@@ -87,7 +136,26 @@ The PDF readers have different support for the reviewer notes ('comments' in ter
 | Microsoft Word    | ❌ | ❌
 |===
 
+The pattern in the table is worth reading before writing a note. Only Adobe
+Reader (and Adobe Acrobat Pro) attempts to implement all of the annotation
+features; most of the common PDF readers implement plain text comments only.
+Rich-text markup such as bold or italics inside a note leads to those parts
+being hidden -- or the note being broken -- in the readers that do not implement
+them. If the reviewers are likely to open the PDF in Preview or Skim, keep the
+note text plain: the comment is shown, but any markup in it is displayed as
+literal text. A reader that shows only the orange icon (as Safari does) is
+still signposting that a comment exists, but the text of the comment has to be
+read in another application.
+
+To put this another way: the reviewer note is a PDF annotation in the PDF
+specification's sense, and the standard is widely adopted, but not all readers
+implement all of its features. Where the note content must be seen by everyone,
+plain text is the safe form; where the review is conducted in Adobe Reader, the
+richer form is available.
+
 
 == References
 
 * link:/author/topics/reviewing/[Reviewer notes and comments]
+
+* link:/author/topics/blocks/annotations/[Annotations (editor notes, reviewer notes, to-dos)]

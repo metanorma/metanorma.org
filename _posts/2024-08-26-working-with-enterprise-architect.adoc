@@ -75,6 +75,13 @@ together with the XMI export file. Enterprise Architect supports export of
 the PNG and SVG formats. The `svg` format is recommended for image scaling
 clarity.
 
+Two further options are available when the simple form is not enough. The
+`package` option restricts the search to one package, which is what to use when
+several packages in the export contain diagrams with the same name. The `index`
+option names an XMI source declared earlier in the document by the
+`:lutaml-xmi-index:` document attribute, described below, instead of letting the
+command fall back to the first XMI file named in the document.
+
 
 Internally, the `lutaml_ea_diagram` command searches for a diagram that matches
 the name in the EA XMI export file, and resolve the `xmi_id` to find the actual
@@ -87,6 +94,56 @@ diagram, and then include it into the Metanorma document.
 .{{ diagram.name }}
 image::{{ base_path }}/{{ diagram.xmi_id }}.{{ format | default: 'png' }}[]
 ----
+
+== Naming several XMI files with an index
+
+A specification rarely rests on one model. An Enterprise Architect export is
+frequently accompanied by a second export for a related model, and a document
+may draw diagrams from both. Rather than repeating a file path in every command,
+a document can name the XMI files it uses with the `:lutaml-xmi-index:` document
+attribute, which takes the name of an index, the path to the XMI file, and an
+optional configuration file:
+
+[source,adoc]
+----
+:lutaml-xmi-index: first-xmi-index; /path/to/first.xmi
+:lutaml-xmi-index: second-xmi-index; /path/to/second.xmi; config=/path/to/config.yml
+----
+
+The attribute can appear more than once, and each line defines one named index.
+A command that takes an `index` option then loads the XMI file the index names;
+the optional `config=` field points at the same YAML configuration file the
+other Enterprise Architect commands accept, which selects the packages to
+include in the render, the render style and the location of the root package.
+Without an `index` option, the command looks for its diagram in the first XMI
+file the document named through `lutaml_ea_xmi`.
+
+== The other Enterprise Architect commands
+
+`lutaml_ea_diagram` is one of a family of commands the LutaML plugin provides for
+Enterprise Architect exports, and it is worth knowing that the others exist
+because they work from the same export. `lutaml_ea_xmi` renders whole packages
+and their dependent objects from the XMI file, with the diagrams that belong to
+them; it performs the same function as the older `lutaml_uml_datamodel_description`
+command, which it replaced from plugin version 0.7.21. `lutaml_klass_table`
+renders a class definition table -- the class, its definition, inherited and
+self-defined properties -- and `lutaml_enum_table` renders an enumeration table
+with its values and definitions. The plugin also supplies `lutaml_figure` and
+`lutaml_table`, which give a document a reference anchor to a figure or table
+generated from the XMI so that the text can point at it without hard-coding the
+XMI identifier.
+
+The table commands are designed for the size of real exports. Enterprise
+Architect exports of large models can reach around 100 MB, more than half of it
+diagram presentation data that no definition table reads, so `lutaml_klass_table`
+and `lutaml_enum_table` load their XMI sources partially by default: only the
+subgraph reachable from the classes named by the document's table macros is
+parsed. A document can opt out of that behaviour with the
+`:lutaml-ea-xmi-load: whole` document attribute. This matters when a document
+takes a few definition tables and a few diagrams from the same very large model,
+which is exactly the situation `lutaml_ea_diagram` was introduced for: the
+alternative was to include an entire UML package or write the figure markup by
+hand.
 
 == Usage example
 

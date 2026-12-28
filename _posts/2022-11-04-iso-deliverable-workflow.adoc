@@ -22,16 +22,130 @@ Using ISO documents.
 
 What are the typical complaints of using Word?
 
+An ISO deliverable is prepared in stages: a working draft becomes a committee
+draft, then a Draft International Standard, a Final Draft International
+Standard, and finally an International Standard. At every one of those stages
+the text is submitted to ISO/CS as a Word file, and at every one of those
+stages the same complaints come back from project leaders and editors. The
+cover page and the boilerplate have to be redone for the new stage. Clause
+numbering and cross-references have to be checked by hand after the text has
+moved. Review comments live inside the document file and only mean anything to
+the person who received that copy. Several authors' copies have to be merged,
+and the merge is usually done by comparing two files whose formatting has
+already drifted. And because the document is a binary file, there is no
+practical diff and no build you can reproduce: whether the Word file that was
+sent to ISO/CS is the file that was reviewed is a question you answer by
+looking at file names.
+
+These are not problems of diligence. They are the consequences of using a word
+processor's file format as the source of a standard. Metanorma takes a
+different route: the document is written in a plain-text markup language, kept
+in a version-controlled repository, validated against the ISO document model,
+and rendered into the required formats by a toolchain.
+
 == Benefits
 
 Using Git to manage documents.
+
+The Metanorma workflow has six phases: document creation, editing, validation,
+output generation, review and publication. Each of them produces artefacts that
+can be reviewed, versioned and rebuilt: the AsciiDoc source is text, so it goes
+in Git like source code; a review is a pull request, a diff and a discussion;
+validation compares the generated Metanorma XML against the ISO-flavour schema
+and writes every deviation to an error file; and the outputs -- HTML, PDF and
+Word -- are generated from the same source on demand.
+
+That changes the submission conversation with ISO/CS. What is submitted is not
+the result of someone's manual formatting pass, but the output of a build from
+a known source, so a comment against a line of the PDF can be answered by a
+change in the source and a rebuild. Metanorma's document model exists for the
+same reason: formal definitions of standards prescribe the contents of
+standards to a level that an explicit document model can check, so
+consistency in format and content can be validated instead of inspected.
 
 == Stages
 
 International harmonized stage codes.
 
-images
+Each ISO document has a stage code, recorded in the document attributes as
+`:docstage:` (the synonym `:status:` does the same thing) and, when finer
+detail is needed, a substage code in `:docsubstage:`. Both refer to the
+https://www.iso.org/stage-codes.html[International harmonized stage codes].
+If `:docsubstage:` is left out a substage of `00` is assumed, except at stage
+`60` (published), where a substage of `60` is assumed: `60.00` is the final proof
+(PRF) stage and `60.60` is the published document.
+
+For an International Standard, the stage ranges map to designations as follows:
+
+`00.00` to `00.99`::: PWI
+`10.00` to `10.98`::: NP
+`10.99` to `20.00`::: AWI
+`20.20` to `20.99`::: WD
+`30.00` to `30.99`::: CD
+`40.00` to `40.99`::: DIS
+`50.00` to `50.99`::: FDIS
+`60.00`::: PRF
+`60.60`::: published, no status abbreviation
+
+Typically ISO authors create Metanorma documents at stages `00` through `40`
+(PWI, AWI, NP, WD, CD, DIS). Documents at the final stages, `50` and `60`
+(FDIS, PRF, IS), are created by ISO Editorial Program Managers at ISO/CS, and
+authors are not expected to edit documents at those stages. The same stage
+codes are still useful for mirroring and tracking a final-stage or published
+standard.
+
+The stage also determines the layer of the identifier: while a document is in
+development its identifier carries the stage designation (for example `ISO/CD 33333`),
+and when the document is published at `60.60` no status abbreviation is
+given. Successive DIS on the same subject carry the same number but are
+distinguished by a numerical suffix (`.2`, `.3`, ...), and Metanorma names the
+stage iteration number the same way: no suffix for iteration 1, and
+`{document stage}.{iteration number}` after it.
 
 == Different types of deliverables
 
+ISO publishes more than International Standards, and Metanorma-ISO authors any
+of the
+https://www.iso.org/deliverables-all.html[ISO deliverable types]. The type is
+recorded in the mandatory `:doctype:` document attribute. The accepted values
+include International Standard (`international-standard`), Technical
+Specification (`technical-specification`), Technical Report (`technical-report`),
+Publicly Available Specification (`publicly-available-specification`),
+International Workshop Agreement (`international-workshop-agreement`), Guide
+(`guide`), Technical Corrigendum (`technical-corrigendum`), Amendment
+(`amendment`), Addendum (`addendum`), Supplement (`supplement`), Extract
+(`extract`) and committee documents (`committee-document`).
+
+The type is not cosmetic: it changes the identifier and the document layout. A
+Technical Specification or Technical Report has no DIS or FDIS stage, because
+neither is an International Standard, and its identifier therefore omits those
+designations. An Amendment or a Technical Corrigendum is an update to a source
+document, and its identifier is built from the source document's identifier plus
+the update, for example `ISO 33333-2:2030/DIS Amd 2:2031` or
+`ISO 33333-2:2030/Cor 2:2032`. Addenda follow the same pattern with `Add`. The
+identifier is assembled
+from the publisher, the document type and stage, the document number, the part
+number, the copyright year and the language, so supplying the type and stage
+attributes correctly is what makes the generated identifier correct.
+
 == Large documents
+
+An ISO document is usually too large for one file. Metanorma assembles a
+document from as many source files as the authors want, using the standard
+AsciiDoc `include::[]` directive, and each part can be edited and reviewed on
+its own. When the document is processed, the includes are resolved into a single
+concatenated document -- which is why an error reported against a line number
+refers to the resolved file, output beside the build log as
+`*.asciidoc.log.txt`. Splitting the source into files therefore costs nothing in
+the build, and it makes review easier: a clause can be a file, and a change to a
+clause can be a change to that file.
+
+== Conclusion
+
+The ISO flavour of Metanorma exists to make an ISO deliverable submission a
+build from a source rather than a hand-formatting exercise. See the
+link:/flavors/iso/[Metanorma for ISO] documentation for the delivery types it
+supports, the attribute reference at
+link:/flavors/iso/ref/document-attributes/[ISO document attributes], and the
+identifier rules at
+link:/flavors/iso/ref/identifier-patterns/[ISO identifier patterns].

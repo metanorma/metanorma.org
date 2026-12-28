@@ -1,6 +1,6 @@
 ---
 layout: post
-title:  "Announcing Metanorma support for TeX math"
+title:  "TeX math support in Metanorma"
 date:   2019-05-29
 categories: about
 author:
@@ -18,7 +18,7 @@ redirect_from:
 extra_scripts:
   - src: /assets/js/hoverable-illustrations.js
 ---
-= Announcing Metanorma support for TeX math
+= TeX math support in Metanorma
 
 Until recently, Metanorma has only processed AsciiMath and MathML.
 Now Metanorma also accepts some WYSIWYM methods for writing mathematical formulas.
@@ -49,6 +49,11 @@ sum_(i=1)^n i^3=((n(n+1))/2)^2
 ++++
 ----
 
+The default is governed by the `:stem:` document attribute. Setting `:stem: latexmath`
+makes every `stem` expression LaTeX math; setting `:stem: asciimath` makes it AsciiMath.
+Left empty (the default), AsciiMath is selected. The `asciimath:[...]` and `latexmath:[...]`
+commands name the syntax explicitly and are not affected by the attribute.
+
 == MathML is the canonical math format used in Metanorma
 
 MathML (https://www.iso.org/standard/58439.html[ISO 40314:2016]) is not
@@ -60,6 +65,12 @@ inside Metanorma XML.
 But notice how verbose (and less readable) it is compared with AsciiMath.
 
 Metanorma will also recognize MathML injected into a `stem` macro or block, provided the root element is `<math>`.
+
+One detail has changed since: raw MathML supplied to Metanorma must now be
+MathML 4. MathML 3 content is accepted where it is forward-compatible with
+MathML 4, but MathML 3-only constructs such as `mfenced` should not be relied
+on. MathML 4 is the internal representation of STEM expressions in Metanorma.
+
 
 [source,adoc]
 ----
@@ -180,6 +191,30 @@ of TeX documents.
 
 NOTE: The specific command Metanorma uses for LaTeXML is
 `latexmlmath --preload=amsmath -- -`.
+
+=== What LaTeXML will not accept
+
+Not all of LaTeX is supported. In particular, the LaTeX math `eqnarray`
+environment is not supported in Metanorma, because it is not supported by
+LaTeXML (and the latexmath gem), and it is not recommended by the general LaTeX
+community either because of its inconsistencies in vertical alignment. The
+Metanorma replacement is to put the equations in separate blocks concatenated
+with `+`.
+
+The documentation for mathematical expressions also warns that the AsciiMath
+recognised by Metanorma's converter is stricter than the AsciiMath of the
+common MathJax processor.
+
+=== What changed since this post
+
+The conversion of TeX math has moved on since this post was written. LaTeX math
+is now converted into MathML by
+https://github.com/plurimath/plurimath[Plurimath] directly, and Plurimath has
+superseded the https://github.com/plurimath/latexmath[latexmath] gem that the
+toolchain used at the time (and the unicode2latex gem before it). LaTeXML is now
+optional and deprecated: the LaTeX math that Plurimath generates is compliant
+with the deterministic output of the NIST LaTeXML suite, but a modern Metanorma
+installation no longer needs to call the `latexmlmath` command to produce it.
 
 
 == Caveats on Windows

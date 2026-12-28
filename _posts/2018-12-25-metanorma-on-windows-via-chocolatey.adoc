@@ -46,6 +46,13 @@ built for Windows. As its base, it is an execution engine using the
 NuGet packaging infrastructure and Windows PowerShell to provide an
 automation tool for installing software on Windows machines.
 
+Packages are published to the Chocolatey community feed at
+https://community.chocolatey.org/packages/metanorma[community.chocolatey.org/packages/metanorma],
+and the Metanorma package's own source is in the
+https://github.com/metanorma/chocolatey-metanorma[metanorma/chocolatey-metanorma]
+repository. Like any Chocolatey package, it is installed, upgraded and removed
+with one command, and it can pull in the other packages it needs.
+
 
 == Installing Metanorma on Windows using Chocolatey
 
@@ -103,6 +110,58 @@ Installed:
 
 And voilà! You are now ready to use Metanorma with native performance.
 
+The list of thirteen packages in that output is what the Metanorma package
+needed at the time: the toolchain, a Java runtime for the PDF renderer, a
+Node.js runtime, Graphviz and PlantUML for diagrams, and the command-line tools
+(`sed`, `xsltproc`, `make`, GNU coreutils) that the Metanorma build shells out
+to. A user does not install those by hand; Chocolatey resolves them.
+
+== What the package installs today
+
+The package has been rebuilt since, and its shape has changed. Today the
+Chocolatey `metanorma` package is a thin wrapper around the signed Metanorma
+Windows installer: the package contains no Metanorma binaries of its own, and
+at install time it downloads the installer
+(`metanorma-setup-<version>-windows-ucrt64.msi`) from the matching
+https://github.com/metanorma/packed-metanorma/releases[packed-metanorma release],
+verifies it against the SHA-256 checksum embedded in the install script, and
+runs it silently. The installer itself performs a per-machine installation under
+Program Files, puts the `metanorma` command on the system PATH, and seeds the
+runtime so that the first run needs no further download.
+
+That is the same division of work as the 2018 package, moved one level down:
+Chocolatey still owns the installation, but the payload is now a single signed
+installer rather than thirteen separate packages.
+
+== Upgrading, version pinning and uninstalling
+
+The package tracks the Metanorma product version. Because a new version has to
+pass Chocolatey moderation before it is approved on the feed, a version that has
+been pushed but not yet approved can still be installed explicitly:
+
+[source,console]
+----
+choco install metanorma --version <version>
+----
+
+Removal is handled by Chocolatey's automatic uninstaller against the installer's
+registration, so uninstalling the package removes what the installer installed.
+
+Upgrading is the same one command: `choco upgrade metanorma -y`. Chocolatey
+fetches the newer package from the feed, runs its install script over the old
+installation, and the newer version replaces it in place.
+
+Two things are worth remembering if you run a Metanorma document build in
+continuous integration on Windows. First, the download and checksum happen at
+install time, so the machine needs network access during `choco install` (and a
+package feed your build can reach). Second, the installer is signed by Ribose
+Limited, which is what lets a corporate Windows policy allow it to run.
+
+The package version tracks the Metanorma product version, and the package
+embeds no binaries of its own: it downloads the installer at install time. A
+build machine behind a firewall therefore needs to reach both the Chocolatey
+feed and GitHub.
+
 == More information
 
 Learn more about how Metanorma can help you create and unify
@@ -113,3 +172,4 @@ See also:
 * https://chocolatey.org/packages/metanorma/1.0.10[The Chocolatey Metanorma package]
 * https://github.com/metanorma/chocolatey-metanorma[Code for the Chocolatey Metanorma package]
 * https://chocolatey.org/docs/why[Why Chocolatey?]
+* link:/install/windows/[Getting started with Metanorma on Windows]
